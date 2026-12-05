@@ -34,7 +34,7 @@ export function Home() {
   };
 
   return (
-    <main className="page narrow">
+    <main className="page">
       <h1>Venues</h1>
       <p className="muted">A venue holds its levels, the base map of each level and the spaces that don't change between events: halls, rooms, restrooms, entrances. Events at the venue add their own booth layouts and POIs.</p>
 

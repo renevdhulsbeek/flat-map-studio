@@ -75,7 +75,7 @@ button.link.small { font-size: 12px; }
 .crumbs span:not(.save-status) { color: var(--text); font-weight: 600; }
 .save-status { margin-left: 12px; font-size: 12px; color: var(--muted); }
 .save-status.error { color: var(--err); }
-.cards { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 20px 0; }
+.cards { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; margin: 20px 0; }
 .card { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); }
 .card:hover { border-color: var(--accent); text-decoration: none; }
 .empty-state { padding: 24px; border: 1px dashed #cdd2da; border-radius: var(--radius); text-align: center; margin: 20px 0; background: #fbfbfc; }
