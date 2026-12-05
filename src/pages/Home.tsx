@@ -72,15 +72,15 @@ export function Home() {
           <h2>New venue</h2>
           <div className="row wrap">
             <label className="grow"><span className="lbl">Name</span><input autoFocus value={name} onChange={e => { setName(e.target.value); setError(''); }} onKeyDown={e => e.key === 'Enter' && create()} placeholder="e.g. Javits Center North" /></label>
-            <button className="btn primary" onClick={create} disabled={!slug(name)}>Create venue</button>
-            <button className="btn ghost" onClick={() => { setAdding(false); setName(''); setError(''); }}>Cancel</button>
+            <button className="btn cta lg" onClick={create} disabled={!slug(name)}>Create venue</button>
+            <button className="btn ghost lg" onClick={() => { setAdding(false); setName(''); setError(''); }}>Cancel</button>
           </div>
           <p className="muted small" style={{ marginTop: 10 }}>ID: <code>{slug(name) || '…'}</code></p>
           {error && <p className="error">{error}</p>}
         </section>
       ) : venues !== null && (
         <div className="row" style={{ marginTop: 24 }}>
-          <button className="btn dark" onClick={() => setAdding(true)}><span aria-hidden>+</span> Add Venue</button>
+          <button className="btn cta lg" onClick={() => setAdding(true)}><span aria-hidden>+</span> Add Venue</button>
           {venues.length > 0 && !venues.some(v => v.id === 'example-expo') && <button className="btn ghost" onClick={example} disabled={busy}>Load example venue</button>}
         </div>
       )}

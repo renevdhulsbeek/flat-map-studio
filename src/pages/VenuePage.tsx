@@ -65,7 +65,7 @@ export function VenuePage({ venueId }: { venueId: string }) {
               const placed = new Set(e.assignments.map(a => a.poiId)).size;
               return (
                 <tr key={e.id}>
-                  <td><a href={`#/venue/${venue.id}/event/${e.id}`}><strong>{e.name}</strong></a></td>
+                  <td><a className="event-title" href={`#/venue/${venue.id}/event/${e.id}`}>{e.name}</a></td>
                   <td><code>{e.id}</code></td>
                   <td>{placed} / {e.pois.length} placed</td>
                   <td>{e.lastExport ? <>Revision {e.lastExport.revision} <span className="muted small">· {new Date(e.lastExport.at).toLocaleString()}</span></> : <span className="muted">Not exported</span>}</td>
@@ -87,15 +87,15 @@ export function VenuePage({ venueId }: { venueId: string }) {
                         </select>
                       </label>
                     )}
-                    <button className="btn primary" onClick={createEvent} disabled={!slug(evForm.id) || !evForm.name.trim()}>Create event</button>
-                    <button className="btn ghost" onClick={() => { setAdding(false); setEvForm({ id: '', name: '', copy: '' }); }}>Cancel</button>
+                    <button className="btn cta lg" onClick={createEvent} disabled={!slug(evForm.id) || !evForm.name.trim()}>Create event</button>
+                    <button className="btn ghost lg" onClick={() => { setAdding(false); setEvForm({ id: '', name: '', copy: '' }); }}>Cancel</button>
                   </div>
                   <p className="muted small">Use the event code from the catalog, so exports match its POI ids.{slug(evForm.id) && events.some(e => e.id === slug(evForm.id)) && <span className="error"> An event with this code already exists.</span>}</p>
                 </td>
               </tr>
             ) : (
               <tr className="add-row">
-                <td colSpan={5}><button className="btn dark" onClick={() => setAdding(true)}><span aria-hidden>+</span> Add Event</button></td>
+                <td colSpan={5}><button className="btn cta lg" onClick={() => setAdding(true)}><span aria-hidden>+</span> Add Event</button></td>
               </tr>
             )}
           </tbody>
@@ -127,15 +127,15 @@ export function VenuePage({ venueId }: { venueId: string }) {
                   <div className="row wrap">
                     <label><span className="lbl">Floor number</span><input autoFocus className="tiny" type="number" value={lvl.number} onChange={e => setLvl({ ...lvl, number: e.target.value })} /></label>
                     <label className="grow"><span className="lbl">Name</span><input value={lvl.name} onChange={e => setLvl({ ...lvl, name: e.target.value })} placeholder="Exhibition Hall" onKeyDown={e => e.key === 'Enter' && addLevel()} /></label>
-                    <button className="btn primary" onClick={addLevel} disabled={!lvl.number || lvlTaken}>Add Level</button>
-                    <button className="btn ghost" onClick={() => { setAddingLevel(false); setLvl({ number: '', name: '' }); }}>Cancel</button>
+                    <button className="btn cta lg" onClick={addLevel} disabled={!lvl.number || lvlTaken}>Add Level</button>
+                    <button className="btn ghost lg" onClick={() => { setAddingLevel(false); setLvl({ number: '', name: '' }); }}>Cancel</button>
                   </div>
                   <p className="muted small">Use the floor number signed in the venue; basements are negative.{lvlTaken && <span className="error"> This venue already has floor {lvl.number}.</span>}</p>
                 </td>
               </tr>
             ) : (
               <tr className="add-row">
-                <td colSpan={5}><button className="btn dark" onClick={() => setAddingLevel(true)}><span aria-hidden>+</span> Add Level</button></td>
+                <td colSpan={5}><button className="btn cta lg" onClick={() => setAddingLevel(true)}><span aria-hidden>+</span> Add Level</button></td>
               </tr>
             )}
           </tbody>

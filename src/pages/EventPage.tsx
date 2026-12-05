@@ -134,7 +134,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
           <button className={'btn' + (errors ? ' warn' : '')} onClick={() => setDialog('checks')}>
             Checks {errors > 0 && <span className="badge err">{errors}</span>}{warnings > 0 && <span className="badge">{warnings}</span>}
           </button>
-          <button className="btn primary" onClick={() => setDialog('export')}>Export</button>
+          <button className="btn cta md" onClick={() => setDialog('export')}>Export</button>
         </div>
       </header>
       {error && <p className="error banner">{error}</p>}
