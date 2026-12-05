@@ -20,7 +20,7 @@ Image paths in the JSON are relative to `flat-map.json`.
 
 - **Coordinates are normalized.** `x` and `y` go from 0 to 1 across the map image's width and height, starting top-left. To place a point on screen: `screenX = x * renderedWidth`, `screenY = y * renderedHeight`. This works for any rendition and any zoom level.
 - **The app owns names.** A POI in the export is only an id plus where it is. Names, logos, descriptions and translations still come from the catalog feed, matched by `pois[].id`.
-- **Localized strings** (venue, level and room names) are objects keyed by locale. Use the attendee's locale, else `defaultLocale`.
+- **Venue, level and room names** are plain English strings for now.
 - **Which level first:** `defaultLevelId`. Levels are listed top floor first.
 
 ### "Show me where it is"

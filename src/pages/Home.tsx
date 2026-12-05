@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { Venue } from '../types';
 import { list, readJson, venuePath, writeJson } from '../api';
-import { slug, t } from '../model';
+import { slug } from '../model';
 import { loadExample } from '../example';
 import { go } from '../router';
 
 export function Home() {
   const [venues, setVenues] = useState<Venue[] | null>(null);
   const [name, setName] = useState('');
-  const [locales, setLocales] = useState('en');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -24,8 +23,7 @@ export function Home() {
     const id = slug(name);
     if (!id) return;
     if (venues?.some(v => v.id === id)) { setError('A venue with this name already exists.'); return; }
-    const locs = [...new Set(locales.split(/[\s,]+/).map(s => s.trim()).filter(Boolean))];
-    const venue: Venue = { id, name: { [locs[0] ?? 'en']: name.trim() }, locales: locs.length ? locs : ['en'], defaultLocale: locs[0] ?? 'en', levels: [] };
+    const venue: Venue = { id, name: name.trim(), levels: [] };
     await writeJson(venuePath(id), venue);
     go(`/venue/${id}`);
   };
@@ -50,8 +48,8 @@ export function Home() {
           {venues.map(v => (
             <li key={v.id}>
               <a href={`#/venue/${v.id}`} className="card">
-                <strong>{t(v.name, v.defaultLocale, v.id)}</strong>
-                <span className="muted small">{v.levels.length} level{v.levels.length === 1 ? '' : 's'} · {v.locales.map(l => l.toUpperCase()).join(' ')}</span>
+                <strong>{v.name || v.id}</strong>
+                <span className="muted small">{v.levels.length} level{v.levels.length === 1 ? '' : 's'}</span>
               </a>
             </li>
           ))}
@@ -62,9 +60,8 @@ export function Home() {
         <h2>New venue</h2>
         <div className="row wrap">
           <label className="grow"><span className="lbl">Name</span><input value={name} onChange={e => { setName(e.target.value); setError(''); }} placeholder="e.g. Javits Center North" /></label>
-          <label><span className="lbl">Languages</span><input value={locales} onChange={e => setLocales(e.target.value)} placeholder="en, fr, de" /></label>
         </div>
-        <p className="muted small">Language codes separated by commas; the first is the fallback. ID: <code>{slug(name) || '…'}</code></p>
+        <p className="muted small">ID: <code>{slug(name) || '…'}</code></p>
         {error && <p className="error">{error}</p>}
         <div className="row">
           <button className="btn primary" onClick={create} disabled={!slug(name)}>Create venue</button>

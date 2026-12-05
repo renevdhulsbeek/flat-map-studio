@@ -16,13 +16,12 @@ export interface Issue {
 /** Checks an event before export. Errors block the export; warnings don't. */
 export function validateEvent(venue: Venue, ev: EventDoc): Issue[] {
   const issues: Issue[] = [];
-  const loc = venue.defaultLocale;
 
   if (!venue.levels.length) issues.push({ severity: 'error', message: 'The venue has no levels yet.' });
 
   for (const level of venue.levels) {
     const r = resolveLevel(venue, ev, level);
-    const label = levelLabel(level, loc);
+    const label = levelLabel(level);
     if (!r.map) issues.push({ severity: 'error', message: `${label} has no map.`, levelId: level.id });
     const seen = new Set<string>();
     for (const a of r.areas) {
@@ -30,10 +29,7 @@ export function validateEvent(venue: Venue, ev: EventDoc): Issue[] {
       seen.add(a.code);
       if (a.shape.length < 3) issues.push({ severity: 'error', message: `${label}: area "${a.code}" has no outline.`, levelId: level.id });
     }
-    for (const locale of venue.locales) {
-      if (!level.name[locale]) issues.push({ severity: 'warning', message: `${label} has no name in ${locale.toUpperCase()}.`, levelId: level.id });
-    }
-    const unnamedRooms = r.areas.filter(a => ['room', 'hall', 'stage'].includes(a.kind) && !a.name?.[loc]);
+    const unnamedRooms = r.areas.filter(a => ['room', 'hall', 'stage'].includes(a.kind) && !a.name);
     if (unnamedRooms.length) {
       issues.push({ severity: 'warning', message: `${label}: ${unnamedRooms.length} room${unnamedRooms.length > 1 ? 's have' : ' has'} no name (${unnamedRooms.slice(0, 4).map(a => a.code).join(', ')}${unnamedRooms.length > 4 ? '…' : ''}).`, levelId: level.id });
     }
@@ -41,10 +37,6 @@ export function validateEvent(venue: Venue, ev: EventDoc): Issue[] {
     if (emptyBooths.length) {
       issues.push({ severity: 'warning', message: `${label}: ${emptyBooths.length} booth${emptyBooths.length > 1 ? 's have' : ' has'} no POI (${emptyBooths.slice(0, 6).map(a => a.code).join(', ')}${emptyBooths.length > 6 ? '…' : ''}).`, levelId: level.id });
     }
-  }
-
-  for (const locale of venue.locales) {
-    if (!venue.name[locale]) issues.push({ severity: 'warning', message: `The venue has no name in ${locale.toUpperCase()}.` });
   }
 
   const ids = allAreaIds(venue, ev);

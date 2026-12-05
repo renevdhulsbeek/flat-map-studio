@@ -8,7 +8,6 @@
 //
 // Geometry is normalized to the map image: x and y from 0 to 1.
 
-export type I18n = Record<string, string>;
 export type Pt = [number, number];
 
 export const AREA_KINDS = [
@@ -22,7 +21,7 @@ export interface Area {
   code: string;
   kind: AreaKind;
   /** Only for areas with a name of their own (rooms, halls). Booths are named by their POIs. */
-  name?: I18n;
+  name?: string;
   shape: Pt[];
   label: Pt;
   /** "svg": found in the uploaded SVG, replaced on re-upload. "drawn": drawn in the editor. */
@@ -43,16 +42,15 @@ export interface MapAsset {
 export interface Level {
   id: string;
   number: number;
-  name: I18n;
+  /** e.g. "Exhibition Hall". Empty means "Level <number>". */
+  name: string;
   map?: MapAsset;
   areas: Area[];
 }
 
 export interface Venue {
   id: string;
-  name: I18n;
-  locales: string[];
-  defaultLocale: string;
+  name: string;
   /** Top floor first. */
   levels: Level[];
 }

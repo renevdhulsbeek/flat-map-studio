@@ -1,13 +1,11 @@
-import type { Area, Assignment, EventDoc, EventLevel, I18n, Level, MapAsset, Poi, PoiType, Venue } from './types';
+import type { Area, Assignment, EventDoc, EventLevel, Level, MapAsset, Poi, PoiType, Venue } from './types';
 import { areaId } from './types';
 import { sameShape } from './geometry';
 
 export const slug = (s: string) =>
   s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
-export const t = (s: I18n | undefined, locale: string, fallback = '') => (s && (s[locale] || Object.values(s)[0])) || fallback;
-
-export const levelLabel = (l: Level, locale: string) => t(l.name, locale, `Level ${l.number}`);
+export const levelLabel = (l: Level) => l.name || `Level ${l.number}`;
 
 /** What a level looks like for an event: the event's own map and areas when it has a map override;
  *  otherwise the venue's base map with its permanent areas, plus any areas drawn for the event.

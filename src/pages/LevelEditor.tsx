@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { Area, Level, Pt, Venue } from '../types';
 import { venuePath, wsUrl } from '../api';
-import { levelLabel, t } from '../model';
+import { levelLabel } from '../model';
 import { labelPoint, roundPt } from '../geometry';
 import { useDoc } from '../useDoc';
 import { MapCanvas, type DrawMode } from '../components/MapCanvas';
@@ -22,7 +22,6 @@ export function LevelEditor({ venueId, levelId }: { venueId: string; levelId: st
   if (!venue) return <main className="page"><p className="muted">Loading…</p></main>;
   const level = venue.levels.find(l => l.id === levelId);
   if (!level) return <main className="page"><p>Level not found. <a href={`#/venue/${venueId}`}>Back</a></p></main>;
-  const loc = venue.defaultLocale;
 
   const setLevel = (fn: (l: Level) => Level) => update(v => ({ ...v, levels: v.levels.map(l => (l.id === levelId ? fn(l) : l)) }));
   const setArea = (code: string, patch: Partial<Area>) => setLevel(l => ({ ...l, areas: l.areas.map(a => (a.code === code ? { ...a, ...patch } : a)) }));
@@ -43,13 +42,13 @@ export function LevelEditor({ venueId, levelId }: { venueId: string; levelId: st
   };
 
   const area = level.areas.find(a => a.code === selected);
-  const shown = level.areas.filter(a => !filter || a.code.toLowerCase().includes(filter.toLowerCase()) || t(a.name, loc).toLowerCase().includes(filter.toLowerCase()));
+  const shown = level.areas.filter(a => !filter || a.code.toLowerCase().includes(filter.toLowerCase()) || (a.name ?? '').toLowerCase().includes(filter.toLowerCase()));
 
   return (
     <div className="workbench">
       <header className="bar">
         <nav className="crumbs">
-          <a href="#/">Venues</a> / <a href={`#/venue/${venueId}`}>{t(venue.name, loc, venueId)}</a> / <span>{levelLabel(level, loc)}</span>
+          <a href="#/">Venues</a> / <a href={`#/venue/${venueId}`}>{venue.name || venueId}</a> / <span>{levelLabel(level)}</span>
           <SaveStatus status={status} />
         </nav>
         <div className="row">
@@ -67,7 +66,7 @@ export function LevelEditor({ venueId, levelId }: { venueId: string; levelId: st
             {shown.map(a => (
               <li key={a.code} className={a.code === selected ? 'on' : ''} onClick={() => setSelected(a.code)}>
                 <span className="code">{a.code}</span>
-                <span className="grow">{t(a.name, loc)}</span>
+                <span className="grow">{(a.name ?? '')}</span>
                 <span className="tag">{a.kind}</span>
               </li>
             ))}
@@ -104,7 +103,7 @@ export function LevelEditor({ venueId, levelId }: { venueId: string; levelId: st
             <>
               <h3>Area</h3>
               <AreaDetails
-                area={area} locales={venue.locales}
+                area={area}
                 onChange={p => setArea(area.code, p)}
                 onRename={code => { if (!level.areas.some(a => a.code === code)) { setArea(area.code, { code }); setSelected(code); } }}
                 onDelete={() => { setLevel(l => ({ ...l, areas: l.areas.filter(a => a.code !== area.code) })); setSelected(null); }}

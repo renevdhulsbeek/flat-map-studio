@@ -1,12 +1,11 @@
 import type { Area, AreaKind, Poi } from '../types';
 import { AREA_KINDS } from '../types';
-import { LocalizedInput, Logo } from './ui';
+import { Logo } from './ui';
 
 const NAMED: AreaKind[] = ['room', 'hall', 'stage', 'lounge', 'food'];
 
 interface Props {
   area: Area & { scope?: 'venue' | 'event' };
-  locales: string[];
   /** Read-only: a venue area seen from an event. */
   inherited?: boolean;
   pois?: { poi: Poi; primary: boolean; multi: boolean }[];
@@ -18,7 +17,7 @@ interface Props {
   onPickPoi?: (poiId: string) => void;
 }
 
-export function AreaDetails({ area, locales, inherited, pois, onChange, onRename, onDelete, onUnassign, onPrimary, onPickPoi }: Props) {
+export function AreaDetails({ area, inherited, pois, onChange, onRename, onDelete, onUnassign, onPrimary, onPickPoi }: Props) {
   return (
     <div className="area-details">
       <div className="row">
@@ -43,8 +42,8 @@ export function AreaDetails({ area, locales, inherited, pois, onChange, onRename
         <div>
           <span className="lbl">Name</span>
           {inherited
-            ? <div className="value">{Object.values(area.name ?? {})[0] ?? '—'}</div>
-            : <LocalizedInput locales={locales} value={area.name} placeholder={area.code} onChange={name => onChange?.({ name: Object.keys(name).length ? name : undefined })} />}
+            ? <div className="value">{area.name || '—'}</div>
+            : <input value={area.name ?? ''} placeholder={area.code} onChange={e => onChange?.({ name: e.target.value || undefined })} />}
         </div>
       )}
 

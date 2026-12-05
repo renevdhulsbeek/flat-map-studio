@@ -16,7 +16,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5180 and click **Load example venue** to try it with a made-up venue, maps and sponsors.
+Open http://localhost:5180 and click **Load example venue** to try it with a made-up venue and maps, and the World Tour New York sponsor feed.
 
 Your work is saved as plain files in `workspace/` (git-ignored, because it holds client event data). To keep it under version control, point the studio at a separate private repo: `FMS_WORKSPACE=../event-maps npm run dev`.
 
@@ -36,7 +36,7 @@ Two ways of working on an event:
 - **SVG with named shapes** is the preferred map format: areas appear automatically, and replacing the map later keeps every assignment because shapes are matched by name. See [docs/svg-convention.md](docs/svg-convention.md) for the one rule designers follow. PNG/JPG still work, with hand-drawn areas.
 - **Late changes are routine:** re-uploading a map shows what moved, appeared or disappeared before applying it, and flags sponsors whose booth disappeared.
 - **The app gets raster images plus vector geometry.** The artwork shows exactly as designed on iOS and Android; the app draws highlights natively from the shapes. See [docs/app-integration.md](docs/app-integration.md).
-- **The export only says where things are.** Names, descriptions and translations stay in the catalog, so 6 languages mostly come for free. The studio stores translations only for its own strings (venue, level and room names).
+- **The export only says where things are.** Sponsor names, descriptions and logos stay in the catalog. The studio's own names (venue, level and room names) are English only for now.
 - **Coordinates are normalized** (0–1), so geometry fits any image size.
 
 ## Project layout
@@ -49,7 +49,7 @@ src/                          the editor (React + TypeScript)
   validate.ts                 checks run before export
   exporter.ts                 builds and validates the export
 server/workspace.ts           local file API served by Vite (read/write workspace/)
-examples/                     made-up maps and a sponsor feed; generate.mjs rebuilds the maps
+examples/                     made-up maps, a sponsor feed (WT New York); generate.mjs rebuilds the maps
 docs/                         designer convention and app integration notes
 ```
 
@@ -60,3 +60,4 @@ docs/                         designer convention and app integration notes
 - Publishing to a hosted endpoint with a manifest; roles and review; multi-user hosting
 - Sessions → rooms (works today via "Import POIs → Sessions" if the feed has ids and names, but there's no room suggestion yet)
 - Connectors between levels for future routing
+- Translations of venue, level and room names (the app supports 6 languages; names are English only for now)

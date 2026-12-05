@@ -7,7 +7,7 @@ import schema from '../schema/flat-map.schema.json';
 import type { EventDoc, Venue } from './types';
 import { areaId } from './types';
 import { bounds, round } from './geometry';
-import { resolveLevel } from './model';
+import { levelLabel, resolveLevel } from './model';
 import { eventDir, writeFile, writeJson, wsUrl } from './api';
 import { rasterize } from './svg';
 
@@ -38,7 +38,7 @@ export function buildExport(venue: Venue, ev: EventDoc, images: Record<string, {
     return {
       id: level.id,
       number: level.number,
-      name: level.name,
+      name: levelLabel(level),
       map: {
         width: map.width,
         height: map.height,
@@ -50,7 +50,7 @@ export function buildExport(venue: Venue, ev: EventDoc, images: Record<string, {
         const poiIds = ev.assignments.filter(x => x.areaId === id).map(x => x.poiId);
         return {
           id, code: a.code, kind: a.kind,
-          ...(a.name && Object.keys(a.name).length ? { name: a.name } : {}),
+          ...(a.name ? { name: a.name } : {}),
           shape: a.shape,
           label: a.label,
           bounds: bounds(a.shape).map(round),
@@ -67,8 +67,6 @@ export function buildExport(venue: Venue, ev: EventDoc, images: Record<string, {
     revision: ev.revision + 1,
     event: { id: ev.id, name: ev.name },
     venue: { id: venue.id, name: venue.name },
-    locales: venue.locales,
-    defaultLocale: venue.defaultLocale,
     defaultLevelId: ev.defaultLevelId && venue.levels.some(l => l.id === ev.defaultLevelId) ? ev.defaultLevelId : venue.levels[0]?.id,
     levels,
     pois,

@@ -22,28 +22,6 @@ export function SaveStatus({ status }: { status: string }) {
   return <span className={'save-status ' + status}>{text}</span>;
 }
 
-/** One text field per locale. */
-export function LocalizedInput({ value, locales, onChange, placeholder }: { value: Record<string, string> | undefined; locales: string[]; onChange: (v: Record<string, string>) => void; placeholder?: string }) {
-  return (
-    <div className="i18n">
-      {locales.map(l => (
-        <label key={l}>
-          <span>{l.toUpperCase()}</span>
-          <input
-            value={value?.[l] ?? ''}
-            placeholder={placeholder}
-            onChange={e => {
-              const next = { ...(value ?? {}) };
-              if (e.target.value) next[l] = e.target.value; else delete next[l];
-              onChange(next);
-            }}
-          />
-        </label>
-      ))}
-    </div>
-  );
-}
-
 export function FileButton({ accept, onFile, children, className = '' }: { accept: string; onFile: (f: File) => void; children: ReactNode; className?: string }) {
   return (
     <label className={'btn ' + className}>

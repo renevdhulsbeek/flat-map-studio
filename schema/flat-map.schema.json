@@ -4,7 +4,7 @@
   "title": "Flat map export",
   "description": "What Flat Map Studio exports for one event, and what the Event App reads to make a flat map interactive. Geometry is normalized: x and y run from 0 to 1 across the map image's width and height, with 0,0 at the top-left corner, so it fits any rendition of the image. Names come from the catalog feed by POI id: this file only says where things are.",
   "type": "object",
-  "required": ["schemaVersion", "generatedAt", "event", "venue", "locales", "defaultLocale", "defaultLevelId", "levels", "pois"],
+  "required": ["schemaVersion", "generatedAt", "event", "venue", "defaultLevelId", "levels", "pois"],
   "additionalProperties": false,
   "properties": {
     "$schema": { "type": "string" },
@@ -30,17 +30,9 @@
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-        "name": { "$ref": "#/$defs/localized" }
+        "name": { "$ref": "#/$defs/name" }
       }
     },
-    "locales": {
-      "description": "Languages the localized strings in this file cover.",
-      "type": "array",
-      "items": { "$ref": "#/$defs/locale" },
-      "minItems": 1,
-      "uniqueItems": true
-    },
-    "defaultLocale": { "description": "Fallback when a string is missing in the attendee's language. Every localized string has it.", "$ref": "#/$defs/locale" },
     "defaultLevelId": { "description": "Level shown when the map opens.", "type": "string" },
     "levels": {
       "description": "Levels from the top floor down, the order the level picker shows them in.",
@@ -55,13 +47,10 @@
     }
   },
   "$defs": {
-    "locale": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
-    "localized": {
-      "description": "A string per locale, e.g. { \"en\": \"Exhibition Hall\", \"fr\": \"Hall d'exposition\" }.",
-      "type": "object",
-      "minProperties": 1,
-      "propertyNames": { "$ref": "#/$defs/locale" },
-      "additionalProperties": { "type": "string" }
+    "name": {
+      "description": "A display name, in English. Catalog items (sponsors, sessions) are named in the catalog feed, not here.",
+      "type": "string",
+      "minLength": 1
     },
     "point": {
       "description": "[x, y], normalized to the map image (0–1).",
@@ -80,7 +69,7 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
         "number": { "description": "Floor number as signed in the venue (can be negative for basements).", "type": "integer" },
-        "name": { "$ref": "#/$defs/localized" },
+        "name": { "$ref": "#/$defs/name" },
         "map": { "$ref": "#/$defs/map" },
         "areas": { "type": "array", "items": { "$ref": "#/$defs/area" } }
       }
@@ -124,7 +113,7 @@
           "type": "string",
           "enum": ["booth", "room", "hall", "stage", "lounge", "food", "restroom", "entrance", "elevator", "stairs", "escalator", "info", "first-aid", "other"]
         },
-        "name": { "description": "Display name for areas that have one of their own, like rooms. Booths are named by their POIs instead.", "$ref": "#/$defs/localized" },
+        "name": { "description": "Display name for areas that have one of their own, like rooms. Booths are named by their POIs instead.", "$ref": "#/$defs/name" },
         "shape": {
           "description": "Outline as a closed polygon (the last point connects back to the first).",
           "type": "array",

@@ -8,7 +8,7 @@ import { useMemo, useState } from 'react';
 import type { Area, EventDoc, EventLevel, Pt, Venue } from '../types';
 import { areaId } from '../types';
 import { eventDir, eventPath, venuePath, wsUrl } from '../api';
-import { levelLabel, renameAreaInAssignments, resolveLevel, setPrimary, t, toggleAssignment, fixPrimary } from '../model';
+import { levelLabel, renameAreaInAssignments, resolveLevel, setPrimary, toggleAssignment, fixPrimary } from '../model';
 import { labelPoint, roundPt } from '../geometry';
 import { validateEvent } from '../validate';
 import { useDoc } from '../useDoc';
@@ -46,7 +46,6 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
   if (status === 'missing') return <main className="page narrow"><p>This event doesn't exist. <a href={`#/venue/${venueId}`}>Back to the venue</a></p></main>;
   if (!venue || !ev) return <main className="page"><p className="muted">Loading…</p></main>;
 
-  const loc = venue.defaultLocale;
   const level = venue.levels.find(l => l.id === (levelId ?? ev.defaultLevelId)) ?? venue.levels[0];
   if (!level) return <main className="page narrow"><p>This venue has no levels yet. <a href={`#/venue/${venueId}`}>Add levels first.</a></p></main>;
   const r = resolveLevel(venue, ev, level);
@@ -122,7 +121,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
     <div className="workbench">
       <header className="bar">
         <nav className="crumbs">
-          <a href="#/">Venues</a> / <a href={`#/venue/${venueId}`}>{t(venue.name, loc, venueId)}</a> / <span>{ev.name}</span>
+          <a href="#/">Venues</a> / <a href={`#/venue/${venueId}`}>{venue.name || venueId}</a> / <span>{ev.name}</span>
           <SaveStatus status={status} />
         </nav>
         <div className="row">
@@ -184,7 +183,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
                 {r.areas.map(a => (
                   <li key={a.code} className={a.code === selArea ? 'on' : ''} onClick={() => { setSelArea(a.code); setFocus({ shape: a.shape, n: Date.now() }); }}>
                     <span className="code">{a.code}</span>
-                    <span className="grow muted small">{t(a.name, loc)}</span>
+                    <span className="grow muted small">{(a.name ?? '')}</span>
                     {a.scope === 'venue' && <span className="tag muted" title="From the venue">venue</span>}
                     <span className="tag">{a.kind}</span>
                   </li>
@@ -200,7 +199,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
             <div className="tabs">
               {venue.levels.map(l => (
                 <button key={l.id} className={l.id === level.id ? 'on' : ''} onClick={() => { setLevelId(l.id); setSelArea(null); }}>
-                  {l.number} · {levelLabel(l, loc)}
+                  {l.number} · {levelLabel(l)}
                 </button>
               ))}
             </div>
@@ -258,7 +257,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
             />
           ) : (
             <div className="empty-state center">
-              <p>No map for {levelLabel(level, loc)} yet. Upload one for this event, or add a base map on the venue page.</p>
+              <p>No map for {levelLabel(level)} yet. Upload one for this event, or add a base map on the venue page.</p>
               <FileButton accept=".svg,.png,.jpg,.jpeg,.webp" onFile={f => { setMode('shapes'); void upload(f); }} className="primary">Upload event map</FileButton>
             </div>
           )}
@@ -272,7 +271,6 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
               <AreaDetails
                 area={area}
                 inherited={area.scope === 'venue'}
-                locales={venue.locales}
                 pois={areaPois}
                 onChange={p => setEventLevel(l => ({ ...l, areas: l.areas.map(a => (a.code === area.code ? { ...a, ...p } : a)) }))}
                 onRename={code => {
@@ -308,7 +306,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
                     const lv = venue.levels.find(l => l.id === lid);
                     return (
                       <li key={a.areaId}>
-                        <button className="link grow" onClick={() => { setLevelId(lid); setSelArea(code); }}>{code} <span className="muted small">{lv ? levelLabel(lv, loc) : lid}</span></button>
+                        <button className="link grow" onClick={() => { setLevelId(lid); setSelArea(code); }}>{code} <span className="muted small">{lv ? levelLabel(lv) : lid}</span></button>
                         {assigned(poi.id).length > 1 && (a.primary ? <span className="tag">main booth</span> : <button className="link small" onClick={() => update(e => ({ ...e, assignments: setPrimary(e.assignments, poi.id, a.areaId) }))}>make main</button>)}
                         <button className="icon" title="Remove" onClick={() => update(e => ({ ...e, assignments: toggleAssignment(e.assignments, poi.id, a.areaId) }))}>✕</button>
                       </li>
@@ -319,7 +317,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
             </>
           ) : (
             <div className="muted small">
-              <h3>{levelLabel(level, loc)}</h3>
+              <h3>{levelLabel(level)}</h3>
               <p>{r.areas.length} areas · {r.areas.filter(a => a.kind === 'booth').length} booths</p>
               <p>{mode === 'assign'
                 ? 'Pick a POI on the left, then click its booth on the map. A POI can have several booths, and a booth can hold several POIs.'
