@@ -51,7 +51,6 @@ export function VenuePage({ venueId }: { venueId: string }) {
       <nav className="crumbs"><a href="#/">Venues</a> / <span>{venue.name || venue.id}</span><SaveStatus status={status} /></nav>
 
       <header className="page-head">
-        <div className="eyebrow">Venue</div>
         <input className="title-input" aria-label="Venue name" value={venue.name} placeholder="Venue name" onChange={e => update(v => ({ ...v, name: e.target.value }))} />
       </header>
 
@@ -112,11 +111,16 @@ export function VenuePage({ venueId }: { venueId: string }) {
               <tr key={l.id}>
                 <td><strong>{l.number}</strong></td>
                 <td><input value={l.name} placeholder={`Level ${l.number}`} onChange={e => setLevels(ls => ls.map(x => x.id === l.id ? { ...x, name: e.target.value } : x))} /></td>
-                <td>{l.map ? <img className="thumb small" src={wsUrl(l.map.file)} alt="" /> : <span className="muted">None</span>}</td>
+                <td>{l.map ? <a className="thumb-link" href={`#/venue/${venue.id}/level/${l.id}`} title={`Edit the map of ${levelLabel(l)}`}><img className="thumb small" src={wsUrl(l.map.file)} alt={`Map of ${levelLabel(l)}`} /></a> : <span className="muted">None</span>}</td>
                 <td>{l.areas.length}</td>
                 <td className="actions">
                   <a className="btn small" href={`#/venue/${venue.id}/level/${l.id}`}>Edit map</a>
-                  <button className="icon" title="Delete level" onClick={() => confirm(`Delete ${levelLabel(l)} and its areas?`) && setLevels(ls => ls.filter(x => x.id !== l.id))}>✕</button>
+                  <button className="remove" title="Delete level" aria-label={`Delete ${levelLabel(l)}`} onClick={() => confirm(`Delete ${levelLabel(l)} and its areas?`) && setLevels(ls => ls.filter(x => x.id !== l.id))}>
+                    {/* "Remove" from the design: a 17×19 trash icon in a 40×40 hit area. */}
+                    <svg width="17" height="19" viewBox="0 0 17 19" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M1 4.25h15M6 4.25V2.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.75M2.75 4.25l.9 12.1a1.6 1.6 0 0 0 1.6 1.5h6.5a1.6 1.6 0 0 0 1.6-1.5l.9-12.1M6.5 7.5v7M8.5 7.5v7M10.5 7.5v7" />
+                    </svg>
+                  </button>
                 </td>
               </tr>
             ))}

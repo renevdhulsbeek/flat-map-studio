@@ -67,6 +67,9 @@ label { display: block; }
 .btn:disabled { opacity: .4; cursor: default; }
 button.icon { border: 0; background: none; cursor: pointer; color: var(--muted); padding: 4px 8px; border-radius: 999px; font-size: 12px; }
 button.icon:hover { background: var(--fill); color: var(--text); }
+/* Remove: red trash icon in a 40px round hit area. */
+button.remove { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 99px; background: none; color: #fa0000; cursor: pointer; vertical-align: middle; }
+button.remove:hover { background: #fdeeee; }
 button.link { border: 0; background: none; padding: 0; color: var(--text); cursor: pointer; font: inherit; letter-spacing: inherit; text-align: left; text-decoration: underline; text-decoration-color: #ccc; text-underline-offset: 3px; }
 button.link:hover { text-decoration-color: var(--text); }
 button.link.small { font-size: 12px; }
@@ -127,7 +130,9 @@ table.events tr.add-row td { padding-top: 20px; padding-bottom: 0; }
 table.events tr.new-event td { padding: 20px 0 0; }
 table.events tr.new-event p { margin: 10px 0 0; }
 .thumb { max-width: 220px; max-height: 160px; border-radius: var(--radius-sm); background: #fff; box-shadow: 0 0 0 1px var(--line); }
-.thumb.small { max-width: 96px; max-height: 64px; }
+.thumb.small { box-sizing: content-box; max-width: 96px; max-height: 64px; padding: 8px; border: 1px solid #f4f4f3; box-shadow: none; display: block; }
+.thumb-link { display: inline-block; border-radius: var(--radius-sm); }
+.thumb-link:hover .thumb { border-color: #cccccb; }
 
 /* workbench */
 .workbench { height: 100vh; display: flex; flex-direction: column; background: var(--bg); }
