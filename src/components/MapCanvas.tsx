@@ -36,7 +36,8 @@ interface Props {
   onBackgroundClick?: () => void;
   onDraw?: (shape: Pt[]) => void;
   /** Change to zoom to an area. */
-  focus?: { shape: Pt[]; n: number } | null;
+  /** Zooms to the shape; with `zoom: false`, goes back to 100% instead (the shape is just highlighted). */
+  focus?: { shape: Pt[]; n: number; zoom?: boolean } | null;
 }
 
 const PAD = 24;
@@ -72,6 +73,7 @@ export function MapCanvas({ src, width, height, background, areas, mode = 'selec
 
   useEffect(() => {
     if (!focus || !fit.w) return;
+    if (focus.zoom === false) { reset(); return; }
     const [x0, y0, x1, y1] = bounds(focus.shape);
     const s = Math.min(6, Math.max(1, 0.35 / Math.max(x1 - x0, (y1 - y0) * (height / width), 0.01)));
     const cx = ((x0 + x1) / 2 - 0.5) * fit.w, cy = ((y0 + y1) / 2 - 0.5) * fit.h;

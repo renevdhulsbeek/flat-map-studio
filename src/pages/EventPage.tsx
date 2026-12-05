@@ -35,7 +35,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
   const [selArea, setSelArea] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [poiFilter, setPoiFilter] = useState<PoiFilter>('all');
-  const [focus, setFocus] = useState<{ shape: Pt[]; n: number } | null>(null);
+  const [focus, setFocus] = useState<{ shape: Pt[]; n: number; zoom?: boolean } | null>(null);
   const [pending, setPending] = useState<PendingUpload | null>(null);
   const [dialog, setDialog] = useState<'import' | 'checks' | 'export' | null>(null);
   const [showAreas, setShowAreas] = useState(true);
@@ -79,7 +79,8 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
     if (!lv) return;
     setLevelId(lid);
     const a = resolveLevel(venue, ev, lv).areas.find(x => x.code === code);
-    if (a) setFocus({ shape: a.shape, n: Date.now() });
+    // Show the whole map at 100% with the sponsor's booths highlighted, rather than zooming in.
+    if (a) setFocus({ shape: a.shape, n: Date.now(), zoom: false });
   };
 
   // ---- map interaction -------------------------------------------------------------------------
