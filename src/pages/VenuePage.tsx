@@ -11,6 +11,7 @@ export function VenuePage({ venueId }: { venueId: string }) {
   const [events, setEvents] = useState<EventDoc[]>([]);
   const [lvl, setLvl] = useState({ number: '', name: '' });
   const [evForm, setEvForm] = useState({ id: '', name: '', copy: '' });
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -46,41 +47,58 @@ export function VenuePage({ venueId }: { venueId: string }) {
     <main className="page">
       <nav className="crumbs"><a href="#/">Venues</a> / <span>{venue.name || venue.id}</span><SaveStatus status={status} /></nav>
 
-      <div className="columns">
-        <section className="panel">
-          <h2>Venue</h2>
-          <label><span className="lbl">Name</span>
+      <section className="panel">
+        <h2>Venue</h2>
+        <label><span className="lbl">Name</span>
           <input value={venue.name} onChange={e => update(v => ({ ...v, name: e.target.value }))} /></label>
-        </section>
+      </section>
 
-        <section className="panel">
-          <h2>Events</h2>
-          {events.length === 0 && <p className="muted">No events yet.</p>}
-          <ul className="list">
-            {events.map(e => (
-              <li key={e.id}>
-                <a href={`#/venue/${venue.id}/event/${e.id}`}><strong>{e.name}</strong></a>
-                <span className="muted small"> {e.id} · {e.pois.length} POIs · {e.lastExport ? `exported ${new Date(e.lastExport.at).toLocaleString()}` : 'not exported'}</span>
-              </li>
-            ))}
-          </ul>
-          <h3>New event</h3>
-          <div className="row wrap">
-            <label><span className="lbl">Event code</span><input value={evForm.id} onChange={e => setEvForm({ ...evForm, id: e.target.value })} placeholder="wtnyc26dec" /></label>
-            <label className="grow"><span className="lbl">Name</span><input value={evForm.name} onChange={e => setEvForm({ ...evForm, name: e.target.value })} placeholder="World Tour New York" /></label>
-          </div>
-          {events.length > 0 && (
-            <label><span className="lbl">Start from</span>
-              <select value={evForm.copy} onChange={e => setEvForm({ ...evForm, copy: e.target.value })}>
-                <option value="">An empty event</option>
-                {events.map(e => <option key={e.id} value={e.id}>The maps and booths of {e.name}</option>)}
-              </select>
-            </label>
-          )}
-          <p className="muted small">Use the event code from the catalog, so exports match its POI ids.</p>
-          <button className="btn primary" onClick={createEvent} disabled={!slug(evForm.id) || !evForm.name.trim()}>Create event</button>
-        </section>
-      </div>
+      <section className="panel">
+        <h2>Events</h2>
+        <table className="levels events">
+          <thead><tr><th>Event</th><th>Code</th><th>POIs</th><th>Last export</th><th /></tr></thead>
+          <tbody>
+            {events.length === 0 && !adding && <tr><td colSpan={5} className="muted">No events yet.</td></tr>}
+            {events.map(e => {
+              const placed = new Set(e.assignments.map(a => a.poiId)).size;
+              return (
+                <tr key={e.id}>
+                  <td><a href={`#/venue/${venue.id}/event/${e.id}`}><strong>{e.name}</strong></a></td>
+                  <td><code>{e.id}</code></td>
+                  <td>{placed} / {e.pois.length} placed</td>
+                  <td>{e.lastExport ? <>Revision {e.lastExport.revision} <span className="muted small">· {new Date(e.lastExport.at).toLocaleString()}</span></> : <span className="muted">Not exported</span>}</td>
+                  <td className="actions"><a className="btn small" href={`#/venue/${venue.id}/event/${e.id}`}>Open</a></td>
+                </tr>
+              );
+            })}
+            {adding ? (
+              <tr className="new-event">
+                <td colSpan={5}>
+                  <div className="row wrap">
+                    <label><span className="lbl">Event code</span><input autoFocus value={evForm.id} onChange={e => setEvForm({ ...evForm, id: e.target.value })} placeholder="wtnyc26dec" /></label>
+                    <label className="grow"><span className="lbl">Name</span><input value={evForm.name} onChange={e => setEvForm({ ...evForm, name: e.target.value })} placeholder="World Tour New York" onKeyDown={e => e.key === 'Enter' && createEvent()} /></label>
+                    {events.length > 0 && (
+                      <label className="grow"><span className="lbl">Start from</span>
+                        <select value={evForm.copy} onChange={e => setEvForm({ ...evForm, copy: e.target.value })}>
+                          <option value="">An empty event</option>
+                          {events.map(e => <option key={e.id} value={e.id}>The maps and booths of {e.name}</option>)}
+                        </select>
+                      </label>
+                    )}
+                    <button className="btn primary" onClick={createEvent} disabled={!slug(evForm.id) || !evForm.name.trim()}>Create event</button>
+                    <button className="btn" onClick={() => { setAdding(false); setEvForm({ id: '', name: '', copy: '' }); }}>Cancel</button>
+                  </div>
+                  <p className="muted small">Use the event code from the catalog, so exports match its POI ids.{slug(evForm.id) && events.some(e => e.id === slug(evForm.id)) && <span className="error"> An event with this code already exists.</span>}</p>
+                </td>
+              </tr>
+            ) : (
+              <tr className="add-row">
+                <td colSpan={5}><button className="btn small" onClick={() => setAdding(true)}><span aria-hidden>+</span> New event</button></td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </section>
 
       <section className="panel">
         <h2>Levels</h2>

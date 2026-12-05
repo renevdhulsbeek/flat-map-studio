@@ -86,6 +86,10 @@ table.levels { width: 100%; border-collapse: collapse; }
 table.levels th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--line); }
 table.levels td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 table.levels td.actions { white-space: nowrap; text-align: right; }
+table.events td { vertical-align: middle; }
+table.events tr.add-row td { border-bottom: 0; padding-top: 12px; }
+table.events tr.new-event td { background: #fafbfc; border-bottom: 0; padding: 4px 12px 12px; }
+table.events tr.new-event p { margin: 8px 0 0; }
 .add-level { margin-top: 12px; }
 .thumb { max-width: 220px; max-height: 160px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 .thumb.small { max-width: 90px; max-height: 60px; }
