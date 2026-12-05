@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+
+# Your venues, events and exports. They hold client event data: keep them out of the tool's
+# repo, or commit them to a separate private repo (set FMS_WORKSPACE to its folder).
+workspace/

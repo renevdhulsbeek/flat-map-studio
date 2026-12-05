@@ -1,0 +1,203 @@
+// The map: the designer's artwork with the areas drawn on top. Scroll or pinch to zoom, drag to
+// pan, click an area to select it. In a drawing mode, drag out a rectangle or click the corners of
+// a polygon (click the first corner or press Enter to close it, Escape to cancel).
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { Pt } from '../types';
+import { bounds, clamp01, roundPt } from '../geometry';
+
+export interface MapArea {
+  key: string;
+  code: string;
+  shape: Pt[];
+  label: Pt;
+  /** Belongs to the POI being assigned. */
+  highlight?: boolean;
+  selected?: boolean;
+  /** Has POIs. */
+  filled?: boolean;
+  /** Comes from the venue rather than the event. */
+  inherited?: boolean;
+  muted?: boolean;
+}
+
+export type DrawMode = 'select' | 'rect' | 'polygon';
+
+interface Props {
+  src?: string;
+  width: number;
+  height: number;
+  background?: string;
+  areas: MapArea[];
+  mode?: DrawMode;
+  showAreas?: boolean;
+  showCodes?: boolean;
+  onAreaClick?: (key: string, e: { shiftKey: boolean }) => void;
+  onBackgroundClick?: () => void;
+  onDraw?: (shape: Pt[]) => void;
+  /** Change to zoom to an area. */
+  focus?: { shape: Pt[]; n: number } | null;
+}
+
+const PAD = 24;
+
+/** Big areas (halls) are drawn first, so the booths inside them stay clickable. */
+const boxArea = (shape: Pt[]) => { const [x0, y0, x1, y1] = bounds(shape); return (x1 - x0) * (y1 - y0); };
+
+export function MapCanvas({ src, width, height, background, areas, mode = 'select', showAreas = true, showCodes = true, onAreaClick, onBackgroundClick, onDraw, focus }: Props) {
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const [view, setView] = useState({ s: 1, x: 0, y: 0 });
+  const [draft, setDraft] = useState<Pt[] | null>(null);
+  const [hover, setHover] = useState<Pt | null>(null);
+  const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean; start?: Pt; target?: string } | null>(null);
+
+  // Size of the map at 100%: fit inside the viewport.
+  const fit = (() => {
+    if (!box.w || !box.h) return { w: 0, h: 0 };
+    const k = Math.min((box.w - 2 * PAD) / width, (box.h - 2 * PAD) / height);
+    return { w: width * k, h: height * k };
+  })();
+
+  useLayoutEffect(() => {
+    const el = outer.current!;
+    const ro = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const reset = useCallback(() => setView({ s: 1, x: 0, y: 0 }), []);
+  useEffect(reset, [src, reset]);
+
+  useEffect(() => {
+    if (!focus || !fit.w) return;
+    const [x0, y0, x1, y1] = bounds(focus.shape);
+    const s = Math.min(6, Math.max(1, 0.35 / Math.max(x1 - x0, (y1 - y0) * (height / width), 0.01)));
+    const cx = ((x0 + x1) / 2 - 0.5) * fit.w, cy = ((y0 + y1) / 2 - 0.5) * fit.h;
+    setView({ s, x: -cx * s, y: -cy * s });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus?.n]);
+
+  useEffect(() => { setDraft(null); }, [mode]);
+
+  useEffect(() => {
+    if (mode !== 'polygon') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDraft(null);
+      if (e.key === 'Enter' && draft && draft.length >= 3) { onDraw?.(draft.map(roundPt)); setDraft(null); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mode, draft, onDraw]);
+
+  const toMap = (e: { clientX: number; clientY: number }): Pt => {
+    const r = inner.current!.getBoundingClientRect();
+    return [clamp01((e.clientX - r.left) / r.width), clamp01((e.clientY - r.top) / r.height)];
+  };
+
+  const onWheel = (e: React.WheelEvent) => {
+    const r = outer.current!.getBoundingClientRect();
+    const px = e.clientX - r.left - r.width / 2, py = e.clientY - r.top - r.height / 2;
+    const k = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002));
+    setView(v => {
+      const s = Math.min(12, Math.max(0.5, v.s * k));
+      const f = s / v.s;
+      return { s, x: px - (px - v.x) * f, y: py - (py - v.y) * f };
+    });
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const target = (e.target as Element).closest('[data-key]')?.getAttribute('data-key') ?? undefined;
+    drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false, start: mode === 'rect' ? toMap(e) : undefined, target };
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (mode !== 'select') setHover(toMap(e));
+    const d = drag.current;
+    if (!d) return;
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) d.moved = true;
+    if (!d.moved) return;
+    if (mode === 'rect' && d.start) {
+      const [x0, y0] = d.start, [x1, y1] = toMap(e);
+      setDraft([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]);
+    } else if (mode !== 'rect') {
+      setView(v => ({ ...v, x: d.vx + e.clientX - d.x, y: d.vy + e.clientY - d.y }));
+    }
+  };
+
+  const onPointerUp = (e: React.PointerEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    if (mode === 'rect') {
+      if (d.moved && draft) {
+        const [x0, y0, x1, y1] = bounds(draft);
+        if (x1 - x0 > 0.002 && y1 - y0 > 0.002) onDraw?.(draft.map(roundPt));
+      }
+      setDraft(null);
+      return;
+    }
+    if (d.moved) return;
+    if (mode === 'polygon') {
+      const p = toMap(e);
+      if (draft && draft.length >= 3) {
+        const r = inner.current!.getBoundingClientRect();
+        const [fx, fy] = draft[0];
+        if (Math.hypot((fx - p[0]) * r.width, (fy - p[1]) * r.height) < 10) { onDraw?.(draft.map(roundPt)); setDraft(null); return; }
+      }
+      setDraft([...(draft ?? []), p]);
+      return;
+    }
+    if (d.target) onAreaClick?.(d.target, { shiftKey: e.shiftKey });
+    else onBackgroundClick?.();
+  };
+
+  const pts = (shape: Pt[]) => shape.map(([x, y]) => `${x * width},${y * height}`).join(' ');
+  const unit = Math.max(width, height) / 1000;
+  const cursor = mode === 'select' ? (drag.current?.moved ? 'grabbing' : 'grab') : 'crosshair';
+
+  return (
+    <div className="map-canvas" ref={outer} onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={() => setHover(null)} style={{ cursor }}>
+      <div
+        ref={inner}
+        className="map-inner"
+        style={{
+          width: fit.w, height: fit.h, background,
+          left: (box.w - fit.w) / 2, top: (box.h - fit.h) / 2,
+          transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})`,
+        }}
+      >
+        {src ? <img src={src} alt="" draggable={false} /> : <div className="map-empty">No map yet</div>}
+        <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+          {showAreas && [...areas].sort((p, q) => boxArea(q.shape) - boxArea(p.shape)).map(a => {
+            const [x0, y0, x1, y1] = bounds(a.shape);
+            const fs = Math.min((x1 - x0) * width / Math.max(a.code.length * 0.62, 1.5), (y1 - y0) * height * 0.45, unit * 18);
+            return (
+              <g key={a.key} data-key={a.key} className={['area', a.highlight && 'hl', a.selected && 'sel', a.filled && 'filled', a.inherited && 'inherited', a.muted && 'muted'].filter(Boolean).join(' ')}>
+                <title>{a.code}</title>
+                <polygon points={pts(a.shape)} />
+                {showCodes && fs > unit * 2.5 && <text x={a.label[0] * width} y={a.label[1] * height} fontSize={fs}>{a.code}</text>}
+              </g>
+            );
+          })}
+          {draft && (
+            <polygon className="draft" points={pts(mode === 'polygon' && hover ? [...draft, hover] : draft)} />
+          )}
+          {draft && mode === 'polygon' && draft.map(([x, y], i) => (
+            <circle key={i} className="draft-pt" cx={x * width} cy={y * height} r={unit * (i === 0 ? 5 : 3)} />
+          ))}
+        </svg>
+      </div>
+      <div className="map-zoom" onPointerDown={e => e.stopPropagation()}>
+        <button onClick={() => setView(v => ({ s: Math.min(12, v.s * 1.4), x: v.x * 1.4, y: v.y * 1.4 }))} aria-label="Zoom in">+</button>
+        <button onClick={() => setView(v => ({ s: Math.max(0.5, v.s / 1.4), x: v.x / 1.4, y: v.y / 1.4 }))} aria-label="Zoom out">−</button>
+        <button onClick={reset} aria-label="Fit map">⤢</button>
+      </div>
+      {mode === 'polygon' && <div className="map-hint">{draft ? 'Click the first corner or press Enter to finish · Esc cancels' : 'Click to place corners'}</div>}
+      {mode === 'rect' && <div className="map-hint">Drag to draw a rectangle</div>}
+    </div>
+  );
+}

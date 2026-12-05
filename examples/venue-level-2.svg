@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="Helvetica, Arial, sans-serif">
+<rect width="1600" height="1000" fill="#f4f1ea"/>
+
+<rect x="60" y="80" width="1480" height="840" rx="16" fill="#eceae4" stroke="#2b2d42" stroke-width="6"/>
+<rect id="room-201" x="100" y="120" width="420" height="280" fill="#ffffff" stroke="#2b2d42" stroke-width="4"/><text x="310" y="260" font-size="24" font-weight="700" fill="#2b2d42" text-anchor="middle" dominant-baseline="middle">Room 201</text>
+<rect id="room-202" x="560" y="120" width="420" height="280" fill="#ffffff" stroke="#2b2d42" stroke-width="4"/><text x="770" y="260" font-size="24" font-weight="700" fill="#2b2d42" text-anchor="middle" dominant-baseline="middle">Room 202</text>
+<rect id="room-203" x="1020" y="120" width="420" height="280" fill="#ffffff" stroke="#2b2d42" stroke-width="4"/><text x="1230" y="260" font-size="24" font-weight="700" fill="#2b2d42" text-anchor="middle" dominant-baseline="middle">Room 203</text>
+<rect id="room-204" x="100" y="600" width="420" height="280" fill="#ffffff" stroke="#2b2d42" stroke-width="4"/><text x="310" y="740" font-size="24" font-weight="700" fill="#2b2d42" text-anchor="middle" dominant-baseline="middle">Room 204</text>
+<rect id="room-205" x="560" y="600" width="420" height="280" fill="#ffffff" stroke="#2b2d42" stroke-width="4"/><text x="770" y="740" font-size="24" font-weight="700" fill="#2b2d42" text-anchor="middle" dominant-baseline="middle">Room 205</text>
+<rect id="room-206" x="1020" y="600" width="420" height="280" fill="#ffffff" stroke="#2b2d42" stroke-width="4"/><text x="1230" y="740" font-size="24" font-weight="700" fill="#2b2d42" text-anchor="middle" dominant-baseline="middle">Room 206</text>
+<rect id="elevator-E1" x="760" y="420" width="80" height="70" fill="#cfd2d8"/><text x="800" y="455" font-size="14" font-weight="600" fill="#2b2d42" text-anchor="middle" dominant-baseline="middle">Lift</text>
+<rect id="stairs-S1" x="760" y="510" width="80" height="70" fill="#cfd2d8"/><text x="800" y="545" font-size="14" font-weight="600" fill="#2b2d42" text-anchor="middle" dominant-baseline="middle">Stairs</text>
+<rect id="restroom-W2" x="1380" y="440" width="120" height="120" fill="#ffd9a8"/><text x="1440" y="500" font-size="16" font-weight="600" fill="#2b2d42" text-anchor="middle" dominant-baseline="middle">WC</text>
+</svg>

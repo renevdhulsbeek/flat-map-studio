@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flat-map-studio.local/schema/flat-map.schema.json",
+  "title": "Flat map export",
+  "description": "What Flat Map Studio exports for one event, and what the Event App reads to make a flat map interactive. Geometry is normalized: x and y run from 0 to 1 across the map image's width and height, with 0,0 at the top-left corner, so it fits any rendition of the image. Names come from the catalog feed by POI id: this file only says where things are.",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "event", "venue", "locales", "defaultLocale", "defaultLevelId", "levels", "pois"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": {
+      "description": "Semantic version of this schema. The app accepts any 1.x file; a new major version means a breaking change.",
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$"
+    },
+    "generatedAt": { "description": "When the file was exported (ISO 8601).", "type": "string", "format": "date-time" },
+    "revision": { "description": "Counts up with every export of this event, so the app can tell whether its cached copy is current.", "type": "integer", "minimum": 1 },
+    "event": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "description": "Event code, as used in the catalog feed (e.g. the suffix of POI ids).", "type": "string", "minLength": 1 },
+        "name": { "type": "string" }
+      }
+    },
+    "venue": {
+      "type": "object",
+      "required": ["id", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "name": { "$ref": "#/$defs/localized" }
+      }
+    },
+    "locales": {
+      "description": "Languages the localized strings in this file cover.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/locale" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "defaultLocale": { "description": "Fallback when a string is missing in the attendee's language. Every localized string has it.", "$ref": "#/$defs/locale" },
+    "defaultLevelId": { "description": "Level shown when the map opens.", "type": "string" },
+    "levels": {
+      "description": "Levels from the top floor down, the order the level picker shows them in.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/level" }
+    },
+    "pois": {
+      "description": "Every catalog item that has a place on the map. Items in the catalog without an entry here have no location.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/poi" }
+    }
+  },
+  "$defs": {
+    "locale": { "type": "string", "pattern": "^[a-z]{2}(-[A-Z]{2})?$" },
+    "localized": {
+      "description": "A string per locale, e.g. { \"en\": \"Exhibition Hall\", \"fr\": \"Hall d'exposition\" }.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/locale" },
+      "additionalProperties": { "type": "string" }
+    },
+    "point": {
+      "description": "[x, y], normalized to the map image (0–1).",
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 }
+      ],
+      "items": false,
+      "minItems": 2
+    },
+    "level": {
+      "type": "object",
+      "required": ["id", "number", "name", "map", "areas"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+        "number": { "description": "Floor number as signed in the venue (can be negative for basements).", "type": "integer" },
+        "name": { "$ref": "#/$defs/localized" },
+        "map": { "$ref": "#/$defs/map" },
+        "areas": { "type": "array", "items": { "$ref": "#/$defs/area" } }
+      }
+    },
+    "map": {
+      "description": "The designer's artwork for this level, as raster images. Geometry is relative to these images, so any rendition can be shown.",
+      "type": "object",
+      "required": ["width", "height", "images"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "description": "Width of the artwork in its own units (aspect ratio = width / height).", "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "background": { "description": "Color to fill around the map when it doesn't cover the screen.", "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "images": {
+          "description": "Renditions of the same artwork, smallest first. Paths are relative to this file.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["src", "width", "height"],
+            "additionalProperties": false,
+            "properties": {
+              "src": { "type": "string", "minLength": 1 },
+              "width": { "type": "integer", "minimum": 1 },
+              "height": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "vector": { "description": "Optional SVG source of the artwork, for apps that render vectors. Same coordinate space as the images.", "type": "string" }
+      }
+    },
+    "area": {
+      "description": "A shape on the map: a booth, a room, a restroom. Areas without POIs are fine; amenities such as restrooms usually have none.",
+      "type": "object",
+      "required": ["id", "code", "kind", "shape", "label", "bounds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "description": "Unique in the file: the level id and code, e.g. \"L4/A12\".", "type": "string", "pattern": "^[A-Za-z0-9_-]+/.+$" },
+        "code": { "description": "The designer's name for the shape, usually what's printed on the map (booth number, room number).", "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": ["booth", "room", "hall", "stage", "lounge", "food", "restroom", "entrance", "elevator", "stairs", "escalator", "info", "first-aid", "other"]
+        },
+        "name": { "description": "Display name for areas that have one of their own, like rooms. Booths are named by their POIs instead.", "$ref": "#/$defs/localized" },
+        "shape": {
+          "description": "Outline as a closed polygon (the last point connects back to the first).",
+          "type": "array",
+          "minItems": 3,
+          "items": { "$ref": "#/$defs/point" }
+        },
+        "label": { "description": "Where to put a pin or zoom to: inside the shape, normally its visual center.", "$ref": "#/$defs/point" },
+        "bounds": {
+          "description": "[minX, minY, maxX, maxY] of the shape, for zooming to fit.",
+          "type": "array",
+          "items": { "type": "number", "minimum": 0, "maximum": 1 },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "poiIds": { "description": "POIs in this area. The same ids, the other way round, as pois[].areaIds.", "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "accessibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "stepFree": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "poi": {
+      "type": "object",
+      "required": ["id", "type", "areaIds", "primaryAreaId"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "description": "The item's id in the catalog feed.", "type": "string", "minLength": 1 },
+        "type": { "description": "Which catalog feed the id belongs to.", "type": "string", "enum": ["sponsor", "session", "other"] },
+        "areaIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+        "primaryAreaId": { "description": "The area to show first, e.g. a sponsor's main booth. One of areaIds.", "type": "string" }
+      }
+    }
+  }
+}
