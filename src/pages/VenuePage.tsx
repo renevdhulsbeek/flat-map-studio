@@ -12,6 +12,7 @@ export function VenuePage({ venueId }: { venueId: string }) {
   const [lvl, setLvl] = useState({ number: '', name: '' });
   const [evForm, setEvForm] = useState({ id: '', name: '', copy: '' });
   const [adding, setAdding] = useState(false);
+  const [addingLevel, setAddingLevel] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -33,7 +34,9 @@ export function VenuePage({ venueId }: { venueId: string }) {
     if (venue.levels.some(l => l.id === id)) return;
     setLevels(ls => [...ls, { id, number, name: lvl.name.trim(), areas: [] }]);
     setLvl({ number: '', name: '' });
+    setAddingLevel(false);
   };
+  const lvlTaken = lvl.number !== '' && venue.levels.some(l => l.id === `L${parseInt(lvl.number, 10)}`.replace('-', 'B'));
 
   const createEvent = async () => {
     const id = slug(evForm.id);
@@ -92,7 +95,7 @@ export function VenuePage({ venueId }: { venueId: string }) {
               </tr>
             ) : (
               <tr className="add-row">
-                <td colSpan={5}><button className="btn" onClick={() => setAdding(true)}><span aria-hidden>+</span> New event</button></td>
+                <td colSpan={5}><button className="btn dark" onClick={() => setAdding(true)}><span aria-hidden>+</span> Add Event</button></td>
               </tr>
             )}
           </tbody>
@@ -102,12 +105,12 @@ export function VenuePage({ venueId }: { venueId: string }) {
       <section className="panel">
         <h2>Levels</h2>
         <p className="muted">The base map of each level and its permanent spaces. Events use these unless they upload a map of their own.</p>
-        <table className="levels">
+        <table className="levels events">
           <thead><tr><th>Level</th><th>Name</th><th>Base map</th><th>Areas</th><th /></tr></thead>
           <tbody>
             {venue.levels.map(l => (
               <tr key={l.id}>
-                <td><strong>{l.number}</strong> <span className="muted small">{l.id}</span></td>
+                <td><strong>{l.number}</strong></td>
                 <td><input value={l.name} placeholder={`Level ${l.number}`} onChange={e => setLevels(ls => ls.map(x => x.id === l.id ? { ...x, name: e.target.value } : x))} /></td>
                 <td>{l.map ? <img className="thumb small" src={wsUrl(l.map.file)} alt="" /> : <span className="muted">None</span>}</td>
                 <td>{l.areas.length}</td>
@@ -117,13 +120,26 @@ export function VenuePage({ venueId }: { venueId: string }) {
                 </td>
               </tr>
             ))}
+            {venue.levels.length === 0 && !addingLevel && <tr><td colSpan={5} className="muted">No levels yet.</td></tr>}
+            {addingLevel ? (
+              <tr className="new-event">
+                <td colSpan={5}>
+                  <div className="row wrap">
+                    <label><span className="lbl">Floor number</span><input autoFocus className="tiny" type="number" value={lvl.number} onChange={e => setLvl({ ...lvl, number: e.target.value })} /></label>
+                    <label className="grow"><span className="lbl">Name</span><input value={lvl.name} onChange={e => setLvl({ ...lvl, name: e.target.value })} placeholder="Exhibition Hall" onKeyDown={e => e.key === 'Enter' && addLevel()} /></label>
+                    <button className="btn primary" onClick={addLevel} disabled={!lvl.number || lvlTaken}>Add Level</button>
+                    <button className="btn ghost" onClick={() => { setAddingLevel(false); setLvl({ number: '', name: '' }); }}>Cancel</button>
+                  </div>
+                  <p className="muted small">Use the floor number signed in the venue; basements are negative.{lvlTaken && <span className="error"> This venue already has floor {lvl.number}.</span>}</p>
+                </td>
+              </tr>
+            ) : (
+              <tr className="add-row">
+                <td colSpan={5}><button className="btn dark" onClick={() => setAddingLevel(true)}><span aria-hidden>+</span> Add Level</button></td>
+              </tr>
+            )}
           </tbody>
         </table>
-        <div className="row wrap add-level">
-          <label><span className="lbl">Floor number</span><input className="tiny" type="number" value={lvl.number} onChange={e => setLvl({ ...lvl, number: e.target.value })} /></label>
-          <label className="grow"><span className="lbl">Name</span><input value={lvl.name} onChange={e => setLvl({ ...lvl, name: e.target.value })} placeholder="Exhibition Hall" onKeyDown={e => e.key === 'Enter' && addLevel()} /></label>
-          <button className="btn" onClick={addLevel} disabled={!lvl.number}>Add level</button>
-        </div>
       </section>
     </main>
   );
