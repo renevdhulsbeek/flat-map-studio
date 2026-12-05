@@ -47,11 +47,10 @@ export function VenuePage({ venueId }: { venueId: string }) {
     <main className="page">
       <nav className="crumbs"><a href="#/">Venues</a> / <span>{venue.name || venue.id}</span><SaveStatus status={status} /></nav>
 
-      <section className="panel">
-        <h2>Venue</h2>
-        <label><span className="lbl">Name</span>
-          <input value={venue.name} onChange={e => update(v => ({ ...v, name: e.target.value }))} /></label>
-      </section>
+      <header className="page-head">
+        <div className="eyebrow">Venue</div>
+        <input className="title-input" aria-label="Venue name" value={venue.name} placeholder="Venue name" onChange={e => update(v => ({ ...v, name: e.target.value }))} />
+      </header>
 
       <section className="panel">
         <h2>Events</h2>
@@ -86,14 +85,14 @@ export function VenuePage({ venueId }: { venueId: string }) {
                       </label>
                     )}
                     <button className="btn primary" onClick={createEvent} disabled={!slug(evForm.id) || !evForm.name.trim()}>Create event</button>
-                    <button className="btn" onClick={() => { setAdding(false); setEvForm({ id: '', name: '', copy: '' }); }}>Cancel</button>
+                    <button className="btn ghost" onClick={() => { setAdding(false); setEvForm({ id: '', name: '', copy: '' }); }}>Cancel</button>
                   </div>
                   <p className="muted small">Use the event code from the catalog, so exports match its POI ids.{slug(evForm.id) && events.some(e => e.id === slug(evForm.id)) && <span className="error"> An event with this code already exists.</span>}</p>
                 </td>
               </tr>
             ) : (
               <tr className="add-row">
-                <td colSpan={5}><button className="btn small" onClick={() => setAdding(true)}><span aria-hidden>+</span> New event</button></td>
+                <td colSpan={5}><button className="btn" onClick={() => setAdding(true)}><span aria-hidden>+</span> New event</button></td>
               </tr>
             )}
           </tbody>

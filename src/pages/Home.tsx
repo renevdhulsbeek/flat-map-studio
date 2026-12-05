@@ -9,6 +9,7 @@ export function Home() {
   const [venues, setVenues] = useState<Venue[] | null>(null);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -35,39 +36,51 @@ export function Home() {
 
   return (
     <main className="page">
-      <h1>Venues</h1>
-      <p className="muted">A venue holds its levels, the base map of each level and the spaces that don't change between events: halls, rooms, restrooms, entrances. Events at the venue add their own booth layouts and POIs.</p>
+      <header className="page-head">
+        <div className="eyebrow">Flat Map Studio</div>
+        <h1>Venues</h1>
+        <p className="lead">Each venue keeps its levels, base maps and permanent spaces. Events at the venue add their own booth layouts and sponsors.</p>
+      </header>
 
-      {venues === null ? <p className="muted">Loading…</p> : venues.length === 0 ? (
-        <div className="empty-state">
-          <p>No venues yet. Create one, or load an example to see how it works.</p>
-          <button className="btn" onClick={example} disabled={busy}>{busy ? 'Loading example…' : 'Load example venue'}</button>
-        </div>
-      ) : (
+      {venues === null ? <p className="muted">Loading…</p> : (
         <ul className="cards">
           {venues.map(v => (
             <li key={v.id}>
               <a href={`#/venue/${v.id}`} className="card">
-                <strong>{v.name || v.id}</strong>
-                <span className="muted small">{v.levels.length} level{v.levels.length === 1 ? '' : 's'}</span>
+                <span>
+                  <strong>{v.name || v.id}</strong>
+                  <span className="muted small"> · {v.levels.length} level{v.levels.length === 1 ? '' : 's'}</span>
+                </span>
+                <span className="arrow" aria-hidden>→</span>
               </a>
             </li>
           ))}
+          {venues.length === 0 && !adding && (
+            <li className="empty-state">
+              <p>No venues yet. Create one, or load an example to see how it works.</p>
+              <button className="btn primary" onClick={example} disabled={busy}>{busy ? 'Loading example…' : 'Load example venue'}</button>
+            </li>
+          )}
         </ul>
       )}
 
-      <section className="panel">
-        <h2>New venue</h2>
-        <div className="row wrap">
-          <label className="grow"><span className="lbl">Name</span><input value={name} onChange={e => { setName(e.target.value); setError(''); }} placeholder="e.g. Javits Center North" /></label>
+      {adding ? (
+        <section className="panel">
+          <h2>New venue</h2>
+          <div className="row wrap">
+            <label className="grow"><span className="lbl">Name</span><input autoFocus value={name} onChange={e => { setName(e.target.value); setError(''); }} onKeyDown={e => e.key === 'Enter' && create()} placeholder="e.g. Javits Center North" /></label>
+            <button className="btn primary" onClick={create} disabled={!slug(name)}>Create venue</button>
+            <button className="btn ghost" onClick={() => { setAdding(false); setName(''); setError(''); }}>Cancel</button>
+          </div>
+          <p className="muted small" style={{ marginTop: 10 }}>ID: <code>{slug(name) || '…'}</code></p>
+          {error && <p className="error">{error}</p>}
+        </section>
+      ) : venues !== null && (
+        <div className="row" style={{ marginTop: 24 }}>
+          <button className="btn on-bg" onClick={() => setAdding(true)}><span aria-hidden>+</span> New venue</button>
+          {venues.length > 0 && !venues.some(v => v.id === 'example-expo') && <button className="btn ghost" onClick={example} disabled={busy}>Load example venue</button>}
         </div>
-        <p className="muted small">ID: <code>{slug(name) || '…'}</code></p>
-        {error && <p className="error">{error}</p>}
-        <div className="row">
-          <button className="btn primary" onClick={create} disabled={!slug(name)}>Create venue</button>
-          {venues && venues.length > 0 && !venues.some(v => v.id === 'example-expo') && <button className="btn" onClick={example} disabled={busy}>Load example venue</button>}
-        </div>
-      </section>
+      )}
     </main>
   );
 }
