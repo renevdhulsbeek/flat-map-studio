@@ -149,14 +149,14 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .bar .check-btn:has(.count-badge) { padding-right: 8px; }
 .count-badge { display: inline-flex; align-items: center; height: 24px; padding: 0 12px; border-radius: 99px; background: #faaf1a; color: #000; }
 .count-badge.err { background: #fa0000; color: #fff; }
-.panes { flex: 1; display: grid; grid-template-columns: 350px 1fr 350px; gap: 24px; padding: 16px; min-height: 0; }
-.side { background: var(--surface); border-radius: var(--radius); padding: 24px; overflow: auto; display: flex; flex-direction: column; gap: 24px; }
+.panes { flex: 1; display: grid; grid-template-columns: 300px 1fr 300px; gap: 24px; padding: 16px; min-height: 0; }
+.side { background: var(--surface); border-radius: var(--radius); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 24px; }
 .side > * { flex-shrink: 0; }
 /* Left column: the scrollbar's space is always kept (so nothing shifts when it appears), and the
-   bar itself only shows while the pointer is over the column. 13px + the 11px thin bar = 24px. */
-.side:not(.right) { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: transparent transparent; padding-right: 13px; }
+   bar itself only shows while the pointer is over the column. 5px + the 11px thin bar = 16px. */
+.side:not(.right) { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: transparent transparent; padding-right: 5px; }
 .side:not(.right):hover { scrollbar-color: #cccccb transparent; }
-.side.right { padding: 33px 24px; }
+.side.right { padding: 16px; }
 .side h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.25px; line-height: 20px; color: var(--text); text-transform: none; margin: 0; }
 .side-head { display: flex; flex-direction: column; gap: 8px; }
 .side-head p { margin: 0; font-size: 14px; color: #919191; }
@@ -166,11 +166,11 @@ table.events tr.new-event p { margin: 10px 0 0; }
 
 /* POI filter: one outlined pill, the chosen option a black pill inside it */
 .filter { display: inline-flex; align-self: flex-start; height: 36px; border: 1px solid #e5e5e5; border-radius: 99px; }
-.filter button { display: inline-flex; align-items: center; height: 100%; margin: -1px 0; padding: 0 2px 0 8px; border: 1px solid transparent; border-radius: 99px; background: none; font: inherit; font-weight: 500; letter-spacing: inherit; color: #919191; cursor: pointer; box-sizing: content-box; }
-.filter button:first-child { min-width: 40px; justify-content: center; padding: 0 12px; margin-left: -1px; }
-.filter button:last-child { padding-right: 14px; }
+.filter button { display: inline-flex; align-items: center; height: 100%; margin: -1px 0; padding: 0 2px 0 8px; border: 1px solid transparent; border-radius: 99px; background: none; font: inherit; font-weight: 500; letter-spacing: inherit; color: #919191; cursor: pointer; box-sizing: content-box; white-space: nowrap; }
+.filter button:first-child { min-width: 40px; justify-content: center; padding: 0 10px; margin-left: -1px; }
+.filter button:last-child { padding-right: 8px; }
 .filter button:hover:not(.on) { color: var(--text); }
-.filter button.on { background: #161616; border-color: #161616; color: #fff; padding: 0 12px; }
+.filter button.on { background: #161616; border-color: #161616; color: #fff; }
 .filter button.on:last-child { margin-right: -1px; }
 .status { display: inline-grid; place-items: center; width: 22px; height: 24px; flex: none; }
 .status::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #faaf1a; }
@@ -210,6 +210,9 @@ button.close:hover { background: rgba(127, 127, 127, .18); }
 .poi-list li.on, .area-list li.on { background: var(--fill); }
 .poi-list .name, .poi-head .name { display: block; font-size: 16px; font-weight: 600; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .poi-list .sub, .poi-head .sub { display: block; margin-top: 4px; font-size: 15px; line-height: 20px; letter-spacing: -0.25px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* List rows are a step smaller than the details header (design: 15px name, 14px second line). */
+.poi-list .name { font-size: 15px; letter-spacing: 0; }
+.poi-list .sub { font-size: 14px; }
 .logo-tile { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 8px; background: #fff; overflow: hidden; }
 .logo-tile.bordered { box-shadow: inset 0 0 0 1px #e5e5e5; }
 .logo-tile .logo { box-shadow: none; border-radius: 0; background: none; }

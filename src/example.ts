@@ -22,14 +22,15 @@ export async function loadExample(): Promise<string> {
     ],
   };
   for (const level of venue.levels) {
-    const file = await fetchFile(`venue-level-${level.number}.svg`, 'image/svg+xml');
+    // Level 1's base map is the hall with rooms 200-205; the event uses the same artwork for its booths.
+    const file = await fetchFile(level.number === 1 ? 'event-level-1-hall-a.svg' : `venue-level-${level.number}.svg`, 'image/svg+xml');
     const up = await prepareUpload(file, `venues/${venue.id}`, level.id, [], []);
     level.map = up.asset;
     level.areas = up.areas;
   }
   // Names for the meeting rooms.
   for (const a of venue.levels[0].areas) if (a.kind === 'room') a.name = `Room ${a.code}`;
-  for (const a of venue.levels[1].areas) if (a.kind === 'hall') a.name = `Hall ${a.code}`;
+  for (const a of venue.levels[1].areas) if (a.kind === 'room') a.name = `Room ${a.code}`;
   await writeJson(venuePath(venue.id), venue);
 
   const ev: EventDoc = newEvent(venue, 'wtnyc26dec', 'WT New York');

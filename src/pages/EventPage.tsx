@@ -212,7 +212,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
         <section className="stage">
           <div className="toolbar">
             <div className="tabs">
-              {[...venue.levels].sort((a, b) => a.number - b.number).map(l => (
+              {venue.levels.map(l => (
                 <button key={l.id} className={l.id === level.id ? 'on' : ''} onClick={() => { setLevelId(l.id); setSelArea(null); }}>
                   L{l.number} - {levelLabel(l)}
                 </button>
