@@ -119,7 +119,17 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
   const errors = issues.filter(i => i.severity === 'error').length;
   const warnings = issues.length - errors;
 
-  const placedIn = (p: { id: string }) => assigned(p.id).map(a => a.areaId.slice(a.areaId.indexOf('/') + 1)).join(', ');
+  // Where a POI is, per level: "Level 1 - Booth 204A, 204B", or a room's name ("Level 2 - Room 201").
+  const areasByLevel = new Map(venue.levels.map(l => [l.id, new Map(resolveLevel(venue, ev, l).areas.map(a => [a.code, a]))]));
+  const placedIn = (p: { id: string }) => venue.levels.map(l => {
+    const codes = assigned(p.id).filter(a => a.areaId.startsWith(l.id + '/')).map(a => a.areaId.slice(l.id.length + 1));
+    if (!codes.length) return '';
+    const found = codes.map(c => areasByLevel.get(l.id)?.get(c));
+    const what = found.every(a => !a || a.kind === 'booth')
+      ? `Booth ${codes.join(', ')}`
+      : found.map((a, i) => a?.name || codes[i]).join(', ');
+    return `Level ${l.number} - ${what}`;
+  }).filter(Boolean).join(' · ');
   const modeSwitch = (
     <div className="seg-switch">
       <button className={mode === 'assign' ? 'on' : ''} onClick={() => { setMode('assign'); setTool('select'); }}>Assign POIs</button>
@@ -166,7 +176,6 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
                     {(['all', 'mapped', 'unmapped'] as PoiFilter[]).map(f => (
                       <button key={f} className={poiFilter === f ? 'on' : ''} onClick={() => setPoiFilter(f)}>
                         {{ all: 'All', mapped: 'Placed', unmapped: 'Not Placed' }[f]}
-                        {f !== 'all' && <span className={'status ' + (f === 'mapped' ? 'placed' : 'todo')} />}
                       </button>
                     ))}
                   </div>
@@ -178,7 +187,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
                           <LogoTile url={p.logoUrl} name={p.name} bordered={p.id !== poiId} />
                           <span className="grow">
                             <span className="name">{p.name}</span>
-                            <span className="sub">{p.tier ?? p.type}{where && ` - ${where}`}</span>
+                            <span className="sub">{where || (p.tier ?? p.type)}</span>
                           </span>
                           <span className={'status ' + (where ? 'placed' : 'todo')} title={where ? 'Placed' : 'Not placed'} />
                         </li>
