@@ -63,9 +63,25 @@ export function Modal({ title, children, actions, onClose, wide }: { title: stri
   );
 }
 
+/**
+ * "All Changes Saved" shows only once a change has been saved (not on page load), for 4 seconds,
+ * then fades out. "Saving…" and errors show while they last.
+ */
 export function SaveStatus({ status }: { status: string }) {
+  const prev = useRef(status);
+  const [justSaved, setJustSaved] = useState(false);
+  useEffect(() => {
+    const was = prev.current;
+    prev.current = status;
+    if (status !== 'saved') { setJustSaved(false); return; }
+    if (was !== 'saving') return;
+    setJustSaved(true);
+    const t = window.setTimeout(() => setJustSaved(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [status]);
   const text = { saving: 'Saving…', saved: 'All Changes Saved', error: 'Could not save', loading: 'Loading…', missing: '' }[status] ?? '';
-  return <span className={'save-status ' + status}>{text}</span>;
+  const hidden = status === 'saved' && !justSaved;
+  return <span className={'save-status ' + status + (hidden ? ' hidden' : '')} aria-live="polite">{text}</span>;
 }
 
 export function FileButton({ accept, onFile, children, className = '' }: { accept: string; onFile: (f: File) => void; children: ReactNode; className?: string }) {
@@ -77,9 +93,9 @@ export function FileButton({ accept, onFile, children, className = '' }: { accep
   );
 }
 
-/** A POI logo centred in a white 44px tile, as in the POI list and details. */
+/** A POI logo (28px) centred in a white 40px tile, as in the POI list and details. */
 export function LogoTile({ url, name, bordered = true }: { url?: string; name: string; bordered?: boolean }) {
-  return <span className={'logo-tile' + (bordered ? ' bordered' : '')}><Logo url={url} name={name} size={32} /></span>;
+  return <span className={'logo-tile' + (bordered ? ' bordered' : '')}><Logo url={url} name={name} size={28} /></span>;
 }
 
 // The designs use SF Symbols (xmark, plus, minus), which Apple licenses only for its own platforms,
