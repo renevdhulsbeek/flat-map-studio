@@ -17,6 +17,7 @@ import { AreaDetails } from '../components/AreaDetails';
 import { prepareUpload, UploadReport, type PendingUpload } from '../components/MapUpload';
 import { FileButton, LogoTile, ReturnIcon, SaveStatus, SegmentFilter, ToggleChip, XIcon } from '../components/ui';
 import homeIcon from '../assets/home.svg';
+import levelsIcon from '../assets/levels.svg';
 import { ImportDialog } from '../components/ImportDialog';
 import { ChecksDialog } from '../components/ChecksDialog';
 import { ExportDialog } from '../components/ExportDialog';
@@ -242,6 +243,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
         <section className="stage">
           <div className="toolbar">
             <div className="tabs">
+              <img className="tabs-icon" src={levelsIcon} alt="" width={48} height={48} />
               {venue.levels.map(l => (
                 <button key={l.id} className={l.id === level.id ? 'on' : ''} onClick={() => { setLevelId(l.id); setSelArea(null); }}>
                   L{l.number} - {levelLabel(l)}
