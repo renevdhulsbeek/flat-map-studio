@@ -5,6 +5,7 @@ import { Home } from './pages/Home';
 import { VenuePage } from './pages/VenuePage';
 import { LevelEditor } from './pages/LevelEditor';
 import { EventPage } from './pages/EventPage';
+import { DEMO } from './api';
 
 function App() {
   const [section, venueId, sub, id] = useRoute();
@@ -14,4 +15,7 @@ function App() {
   return <Home />;
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<>
+  <App />
+  {DEMO && <div className="demo-badge" role="status">Demo: changes reset when you reload</div>}
+</>);

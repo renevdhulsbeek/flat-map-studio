@@ -1,0 +1,60 @@
+{
+  "": [
+    {
+      "name": "venues",
+      "dir": true
+    }
+  ],
+  "venues": [
+    {
+      "name": "example-expo",
+      "dir": true
+    }
+  ],
+  "venues/example-expo": [
+    {
+      "name": "events",
+      "dir": true
+    },
+    {
+      "name": "maps",
+      "dir": true
+    },
+    {
+      "name": "venue.json",
+      "dir": false
+    }
+  ],
+  "venues/example-expo/events": [
+    {
+      "name": "wtnyc26dec",
+      "dir": true
+    }
+  ],
+  "venues/example-expo/events/wtnyc26dec": [
+    {
+      "name": "event.json",
+      "dir": false
+    },
+    {
+      "name": "maps",
+      "dir": true
+    }
+  ],
+  "venues/example-expo/events/wtnyc26dec/maps": [
+    {
+      "name": "L1-20261206T102355.svg",
+      "dir": false
+    }
+  ],
+  "venues/example-expo/maps": [
+    {
+      "name": "L1-20261206T103900.svg",
+      "dir": false
+    },
+    {
+      "name": "L2-20261206T102355.svg",
+      "dir": false
+    }
+  ]
+}

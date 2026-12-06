@@ -346,3 +346,6 @@ button.close:hover { background: rgba(127, 127, 127, .18); }
   .side.right { grid-column: 1 / -1; max-height: 280px; }
   .columns { grid-template-columns: 1fr; }
 }
+
+/* The production build is a demo (see src/api.ts). */
+.demo-badge { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 20; padding: 6px 12px; border-radius: 99px; background: #161616; color: #fff; font-size: 13px; font-weight: 500; pointer-events: none; box-shadow: 0 2px 16px rgba(22, 22, 22, .16); }

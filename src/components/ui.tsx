@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { DEMO } from '../api';
 
 /**
  * Segmented control. The black "selected" box is one shape that slides and resizes
@@ -80,7 +81,8 @@ export function SaveStatus({ status }: { status: string }) {
     return () => window.clearTimeout(t);
   }, [status]);
   const text = { saving: 'Saving…', saved: 'All Changes Saved', error: 'Could not save', loading: 'Loading…', missing: '' }[status] ?? '';
-  const hidden = status === 'saved' && !justSaved;
+  // The demo saves nothing, so it doesn't claim to.
+  const hidden = (status === 'saved' && !justSaved) || (DEMO && status !== 'loading');
   return <span className={'save-status ' + status + (hidden ? ' hidden' : '')} aria-live="polite">{text}</span>;
 }
 
