@@ -103,6 +103,10 @@ export function LogoTile({ url, name, bordered = true }: { url?: string; name: s
 export const XIcon = ({ size = 12 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden><path d="M2 2l8 8M10 2l-8 8" /></svg>
 );
+/** Stand-in for the SF Symbol "chevron.down". */
+export const ChevronDownIcon = () => (
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2 4.25l4 4 4-4" /></svg>
+);
 /** Stand-in for the SF Symbol "return" (↵), for the Enter-key hint. */
 export const ReturnIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12.5 3.5v4a2 2 0 0 1-2 2H3.5M6.5 6.5l-3 3 3 3" /></svg>

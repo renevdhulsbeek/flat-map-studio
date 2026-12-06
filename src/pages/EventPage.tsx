@@ -246,7 +246,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
               <img className="tabs-icon" src={levelsIcon} alt="" width={48} height={48} />
               {venue.levels.map(l => (
                 <button key={l.id} className={l.id === level.id ? 'on' : ''} onClick={() => { setLevelId(l.id); setSelArea(null); }}>
-                  L{l.number} - {levelLabel(l)}
+                  {l.number} - {levelLabel(l)}
                 </button>
               ))}
             </div>
@@ -379,11 +379,13 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
           ) : (
             <div className="level-info">
               <h3>{levelLabel(level)}</h3>
-              <p className="muted">{r.areas.length} areas · {r.areas.filter(a => a.kind === 'booth').length} booths</p>
-              <p className="muted">{mode === 'assign'
-                ? 'Pick a POI on the left, then click its booth on the map. A POI can have several booths, and a booth can hold several POIs.'
-                : 'Upload this event\'s map for the level. Named shapes in an SVG become areas; on an image, draw them.'}</p>
-              <label className="check"><input type="radio" checked={(ev.defaultLevelId ?? venue.levels[0].id) === level.id} onChange={() => update(e => ({ ...e, defaultLevelId: level.id }))} /> Show this level first in the app</label>
+              <section>
+                <h4>{r.areas.length} areas, {r.areas.filter(a => a.kind === 'booth').length} booths</h4>
+                <p>{mode === 'assign'
+                  ? 'Pick a POI on the left, then click its booth on the map. A POI can have several booths, and a booth can hold several POIs.'
+                  : 'Upload this event\'s map for the level. Named shapes in an SVG become areas; on an image, draw them.'}</p>
+                <label className="first-level"><input type="radio" checked={(ev.defaultLevelId ?? venue.levels[0].id) === level.id} onChange={() => update(e => ({ ...e, defaultLevelId: level.id }))} /> Show this level first in the app</label>
+              </section>
             </div>
           )}
         </aside>

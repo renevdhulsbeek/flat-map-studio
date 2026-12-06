@@ -156,7 +156,7 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .side > * { flex-shrink: 0; }
 /* Left column: the scrollbar's space is always kept (so nothing shifts when it appears), and the
    bar itself only shows while the pointer is over the column. 5px + the 11px thin bar = 16px. */
-.side:not(.right) { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: transparent transparent; padding-right: 5px; }
+.side:not(.right) { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: transparent transparent; padding-right: 16px; }
 .side:not(.right):hover { scrollbar-color: #cccccb transparent; }
 .side.right { padding: 16px; }
 .side h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.25px; line-height: 20px; color: var(--text); text-transform: none; margin: 0; }
@@ -199,7 +199,7 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .tabs button { flex: none; white-space: nowrap; height: 48px; line-height: 20px; padding: 8px 16px; border: 0; border-radius: var(--radius); background: none; font: inherit; font-weight: 600; letter-spacing: -0.25px; cursor: pointer; color: rgba(22, 22, 22, .4); }
 /* A 24px divider before every tab that follows something (the levels icon or another tab). */
 .tabs * + button { position: relative; }
-.tabs * + button::before { content: ''; position: absolute; left: 0; top: 12px; height: 24px; border-left: 1px solid #cccccb; }
+.tabs * + button::before { content: ''; position: absolute; left: 0; top: 12px; height: 24px; border-left: 1px solid #e5e5e5; }
 .tabs button:hover:not(.on) { color: rgba(22, 22, 22, .7); }
 .tabs button.on { color: var(--text); }
 .toggles { display: flex; align-items: center; gap: 8px; }
@@ -246,16 +246,36 @@ button.close:hover { background: rgba(127, 127, 127, .18); }
 .placed-in button.where { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--text); text-align: left; cursor: pointer; }
 .placed-in button.where:hover { text-decoration: underline; text-underline-offset: 3px; }
 .placed-in strong { font-weight: 600; }
-.level-info { display: flex; flex-direction: column; gap: 12px; }
-.level-info p { margin: 0; }
+/* Level details (right panel, nothing selected): name, then a ruled section with counts, help and the first-level choice. */
+.level-info { display: flex; flex-direction: column; gap: 24px; }
+.level-info section { border-top: 1px solid #e5e5e5; }
+.level-info h4 { display: flex; align-items: center; height: 40px; margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.25px; line-height: 20px; color: #161616; }
+.level-info p { margin: 0; padding: 8px 0; font-size: 14px; line-height: 20px; color: #727272; }
+.first-level { display: flex; align-items: center; gap: 10px; height: 40px; font-size: 14px; line-height: 20px; color: #000; cursor: pointer; }
+.first-level input { appearance: none; flex: none; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 99px; background: #f4f4f3; cursor: pointer; }
+.first-level input:checked { background: radial-gradient(circle, #161616 0 4px, #f4f4f3 4.5px); }
+.first-level input:focus-visible { outline: 2px solid #161616; outline-offset: 2px; }
 .area-list li { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; cursor: pointer; }
 .area-list .code { font-weight: 500; min-width: 48px; }
-.poi-mini { list-style: none; padding: 0; margin: 0; }
-.poi-mini li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
 .logo { border-radius: 8px; object-fit: contain; background: #fff; box-shadow: 0 0 0 1px var(--line); flex: none; }
 .logo.initials { display: inline-grid; place-items: center; font-size: 10px; font-weight: 600; color: var(--muted); background: var(--fill); box-shadow: none; }
-.area-details { display: flex; flex-direction: column; gap: 4px; }
+/* Selected booth or area (right panel): kind dropdown, then the POIs placed there. */
+.area-details { display: flex; flex-direction: column; gap: 24px; }
+.area-details .lbl { margin-top: 0; }
 .area-details .value { padding: 6px 0; font-weight: 500; }
+.kind-select { position: relative; display: block; }
+.kind-select select { appearance: none; height: 48px; padding: 8px 44px 8px 12px; border: 0; border-radius: 8px; background: #f4f4f3; font-size: 14px; font-weight: 500; letter-spacing: -0.25px; line-height: 20px; color: #000; cursor: pointer; }
+.kind-select select:disabled { cursor: default; color: #727272; }
+.kind-select svg { position: absolute; right: 18px; top: 18px; color: #161616; pointer-events: none; }
+.area-pois { border-top: 1px solid #e5e5e5; }
+.area-pois h4 { display: flex; align-items: center; height: 40px; margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.25px; line-height: 20px; color: #161616; }
+.area-pois ul { list-style: none; padding: 0; margin: 0; }
+.area-pois .empty { margin: 0; padding: 8px 0; font-size: 15px; line-height: 20px; color: #727272; }
+.area-pois li { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
+.area-pois .body { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: #161616; text-align: left; cursor: pointer; }
+.area-pois .name { font-size: 14px; font-weight: 600; line-height: 20px; }
+.area-pois .sub { font-size: 13px; letter-spacing: -0.25px; line-height: 20px; color: #727272; }
+.area-pois .name, .area-pois .sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* map: a white card, with the mode switch and zoom underneath */
 .map-wrap { flex: 1; display: flex; flex-direction: column; gap: 40px; min-height: 0; margin-bottom: 9px; }

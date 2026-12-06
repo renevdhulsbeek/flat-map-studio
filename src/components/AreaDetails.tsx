@@ -1,8 +1,9 @@
 import type { Area, AreaKind, Poi } from '../types';
 import { AREA_KINDS } from '../types';
-import { Logo } from './ui';
+import { ChevronDownIcon, LogoTile, XIcon } from './ui';
 
 const NAMED: AreaKind[] = ['room', 'hall', 'stage', 'lounge', 'food'];
+const label = (k: string) => k.charAt(0).toUpperCase() + k.slice(1).replace(/-/g, ' ');
 
 interface Props {
   area: Area & { scope?: 'venue' | 'event' };
@@ -17,53 +18,54 @@ interface Props {
   onPickPoi?: (poiId: string) => void;
 }
 
+/** The right panel for a selected booth or other area: its kind, its name, and the POIs placed in it. */
 export function AreaDetails({ area, inherited, pois, onChange, onRename, onDelete, onUnassign, onPrimary, onPickPoi }: Props) {
   return (
     <div className="area-details">
-      <div className="row">
-        <label className="grow">
-          <span className="lbl">Code</span>
-          {area.origin === 'drawn' && !inherited && onRename
-            ? <input defaultValue={area.code} key={area.code} onBlur={e => e.target.value.trim() && e.target.value.trim() !== area.code && onRename(e.target.value.trim())} />
-            : <div className="value">{area.code}</div>}
-        </label>
+      {area.origin === 'drawn' && !inherited && onRename && (
         <label>
-          <span className="lbl">Kind</span>
-          <select value={area.kind} disabled={inherited} onChange={e => onChange?.({ kind: e.target.value as AreaKind })}>
-            {AREA_KINDS.map(k => <option key={k} value={k}>{k}</option>)}
-          </select>
+          <span className="lbl">Code</span>
+          <input defaultValue={area.code} key={area.code} onBlur={e => e.target.value.trim() && e.target.value.trim() !== area.code && onRename(e.target.value.trim())} />
         </label>
-      </div>
-      <p className="muted small">
-        {inherited ? 'From the venue: edit it on the venue page.' : area.origin === 'svg' ? 'From the SVG: reshape or rename it in the design file.' : 'Drawn here.'}
-      </p>
+      )}
+
+      <label className="kind-select">
+        <select aria-label="Kind" value={area.kind} disabled={inherited} onChange={e => onChange?.({ kind: e.target.value as AreaKind })}>
+          {AREA_KINDS.map(k => <option key={k} value={k}>{label(k)}</option>)}
+        </select>
+        <ChevronDownIcon />
+      </label>
+      {inherited && <p className="muted small">From the venue: edit it on the venue page.</p>}
 
       {(NAMED.includes(area.kind) || area.name) && (
-        <div>
+        <label>
           <span className="lbl">Name</span>
           {inherited
             ? <div className="value">{area.name || '—'}</div>
             : <input value={area.name ?? ''} placeholder={area.code} onChange={e => onChange?.({ name: e.target.value || undefined })} />}
-        </div>
+        </label>
       )}
 
       {pois && (
-        <div>
-          <span className="lbl">POIs here</span>
-          {pois.length === 0 && <p className="muted small">None yet. Pick a POI in the list, then click this area.</p>}
-          <ul className="poi-mini">
+        <section className="area-pois">
+          <h4>Points of interest</h4>
+          {pois.length === 0 && <p className="empty">None yet. Pick a POI in the list, then click this area.</p>}
+          <ul>
             {pois.map(({ poi, primary, multi }) => (
               <li key={poi.id}>
-                <Logo url={poi.logoUrl} name={poi.name} size={22} />
-                <button className="link grow" onClick={() => onPickPoi?.(poi.id)}>{poi.name}</button>
+                <LogoTile url={poi.logoUrl} name={poi.name} />
+                <button className="body grow" onClick={() => onPickPoi?.(poi.id)} title={`Show ${poi.name}`}>
+                  <span className="name">{poi.name}</span>
+                  {(poi.tier ?? poi.type) && <span className="sub">{poi.tier ?? poi.type}</span>}
+                </button>
                 {multi && (primary
                   ? <span className="tag">main booth</span>
                   : <button className="link small" onClick={() => onPrimary?.(poi.id)}>make main</button>)}
-                <button className="icon" title="Remove from this area" onClick={() => onUnassign?.(poi.id)}>✕</button>
+                <button className="close" title="Remove from this area" aria-label={`Remove ${poi.name} from this area`} onClick={() => onUnassign?.(poi.id)}><XIcon /></button>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       )}
 
       {area.origin === 'drawn' && !inherited && onDelete && <button className="btn danger small" onClick={onDelete}>Delete area</button>}
