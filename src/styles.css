@@ -152,6 +152,10 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .panes { flex: 1; display: grid; grid-template-columns: 350px 1fr 350px; gap: 24px; padding: 16px; min-height: 0; }
 .side { background: var(--surface); border-radius: var(--radius); padding: 24px; overflow: auto; display: flex; flex-direction: column; gap: 24px; }
 .side > * { flex-shrink: 0; }
+/* Left column: the scrollbar's space is always kept (so nothing shifts when it appears), and the
+   bar itself only shows while the pointer is over the column. 13px + the 11px thin bar = 24px. */
+.side:not(.right) { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: transparent transparent; padding-right: 13px; }
+.side:not(.right):hover { scrollbar-color: #cccccb transparent; }
 .side.right { padding: 33px 24px; }
 .side h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.25px; line-height: 20px; color: var(--text); text-transform: none; margin: 0; }
 .side-head { display: flex; flex-direction: column; gap: 8px; }
