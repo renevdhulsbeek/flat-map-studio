@@ -36,6 +36,16 @@ export function SegmentFilter<T extends string>({ options, value, onChange, labe
   );
 }
 
+/** A labelled on/off switch: green track when on, grey when off. */
+export function ToggleChip({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button className="toggle-chip" role="switch" aria-checked={on} onClick={() => onChange(!on)}>
+      {label}
+      <span className="track" aria-hidden><span /></span>
+    </button>
+  );
+}
+
 export function Modal({ title, children, actions, onClose, wide }: { title: string; children: ReactNode; actions?: ReactNode; onClose: () => void; wide?: boolean }) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -76,6 +86,10 @@ export function LogoTile({ url, name, bordered = true }: { url?: string; name: s
 // so these are drawn to match.
 export const XIcon = ({ size = 12 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden><path d="M2 2l8 8M10 2l-8 8" /></svg>
+);
+/** Stand-in for the SF Symbol "return" (↵), for the Enter-key hint. */
+export const ReturnIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12.5 3.5v4a2 2 0 0 1-2 2H3.5M6.5 6.5l-3 3 3 3" /></svg>
 );
 export const PlusIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M8 1.5v13M1.5 8h13" /></svg>

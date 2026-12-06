@@ -196,13 +196,19 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .tabs button + button::before { content: ''; position: absolute; left: 0; top: 12px; height: 24px; border-left: 1px solid #cccccb; }
 .tabs button:hover:not(.on) { color: rgba(22, 22, 22, .7); }
 .tabs button.on { color: var(--text); }
-.areas-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border: 0; border-radius: 99px; background: var(--surface); font: inherit; font-weight: 500; letter-spacing: inherit; color: #000; cursor: pointer; }
-.areas-toggle .knob { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: var(--fill); }
-.areas-toggle .knob span { width: 12px; height: 12px; border-radius: 8px; background: #161616; transition: transform .15s, background .15s; }
-.areas-toggle[aria-pressed=false] .knob span { background: #cccccb; transform: scale(.6); }
+.toggles { display: flex; align-items: center; gap: 8px; }
+/* Labelled on/off switch (Tooltips, Areas): white pill with a 40px track; the knob slides across. */
+.toggle-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border: 0; border-radius: 99px; background: var(--surface); font: inherit; font-size: 14px; font-weight: 500; letter-spacing: inherit; color: #000; white-space: nowrap; cursor: pointer; }
+.toggle-chip .track { display: flex; width: 40px; padding: 4px; border-radius: 99px; background: #e0e0df; transition: background .2s ease; }
+.toggle-chip .track span { width: 16px; height: 16px; border-radius: 99px; background: #fff; transition: transform .2s cubic-bezier(.3, .7, .2, 1); }
+.toggle-chip[aria-checked=true] .track { background: #00b353; }
+.toggle-chip[aria-checked=true] .track span { transform: translateX(16px); }
+@media (prefers-reduced-motion: reduce) { .toggle-chip .track, .toggle-chip .track span { transition: none; } }
 .source-bar, .assign-bar { display: flex; align-items: center; gap: 8px; padding: 8px; font-size: 14px; border-radius: 8px; background: var(--surface); flex-wrap: wrap; margin-bottom: 24px; }
 .source-bar { padding-left: 16px; border-radius: 99px; }
 .assign-bar { height: 36px; padding: 0 6px 0 12px; font-size: 13px; background: #161616; color: #fff; }
+.assign-bar .done { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border: 0; border-radius: 4px; background: #161616; color: #fff; font: inherit; font-size: 13px; font-weight: 500; letter-spacing: inherit; cursor: pointer; flex: none; }
+.assign-bar .done:hover { background: #3d3d3d; }
 /* 16px between the tabs and the assign bar; 24px when the map follows the tabs directly. */
 .toolbar:has(+ .assign-bar) { margin-bottom: 16px; }
 button.close { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 99px; background: none; color: inherit; cursor: pointer; flex: none; }
@@ -271,7 +277,10 @@ button.close:hover { background: rgba(127, 127, 127, .18); }
 .fit-icon .fit-l { left: 1px; }
 .fit-icon .fit-r { left: 12.59px; transform: scaleX(-1); }
 /* Sponsor label above an area: on hover, and kept while the area or its sponsor is picked. */
-.map-tooltip { position: absolute; z-index: 1; transform: translate(-50%, calc(-100% - 10px)); display: flex; align-items: center; height: 24px; padding: 3px 8px 4px; border: 1px solid #fff; border-radius: 8px; background: #00b353; color: #fff; font-size: 13px; font-weight: 500; line-height: normal; white-space: nowrap; pointer-events: none; }
+/* One green shape (an SVG path sized to the label, see MapCanvas) with the text on top. */
+.map-tooltip { position: absolute; z-index: 1; transform: translate(-50%, calc(-100% - 24px)); min-width: 32px; pointer-events: none; }
+.map-tooltip .tip-shape { position: absolute; left: 0; top: 0; fill: #00b353; }
+.map-tooltip .tip-label { position: relative; display: flex; align-items: center; justify-content: center; height: 16px; padding: 3px 8px 0; color: #fff; font-size: 12px; font-weight: 500; line-height: normal; white-space: nowrap; }
 .map-hint { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); background: var(--text); color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 12px; pointer-events: none; }
 
 /* modals */

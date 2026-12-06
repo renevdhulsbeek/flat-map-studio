@@ -4,7 +4,7 @@
 //   Assign  (event ops): pick a POI in the list, click its booth(s) on the map.
 //   Shapes  (designers): upload or replace the event's map for a level, draw areas on image maps.
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Area, EventDoc, EventLevel, Pt, Venue } from '../types';
 import { areaId } from '../types';
 import { eventDir, eventPath, venuePath, wsUrl } from '../api';
@@ -15,7 +15,7 @@ import { useDoc } from '../useDoc';
 import { MapCanvas, type DrawMode } from '../components/MapCanvas';
 import { AreaDetails } from '../components/AreaDetails';
 import { prepareUpload, UploadReport, type PendingUpload } from '../components/MapUpload';
-import { FileButton, LogoTile, SaveStatus, SegmentFilter, XIcon } from '../components/ui';
+import { FileButton, LogoTile, ReturnIcon, SaveStatus, SegmentFilter, ToggleChip, XIcon } from '../components/ui';
 import homeIcon from '../assets/home.svg';
 import { ImportDialog } from '../components/ImportDialog';
 import { ChecksDialog } from '../components/ChecksDialog';
@@ -41,9 +41,26 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
   const [pending, setPending] = useState<PendingUpload | null>(null);
   const [dialog, setDialog] = useState<'import' | 'checks' | 'export' | null>(null);
   const [showAreas, setShowAreas] = useState(true);
+  const [showTips, setShowTips] = useState(false);
   const [error, setError] = useState('');
 
   const issues = useMemo(() => (venue && ev ? validateEvent(venue, ev) : []), [venue, ev]);
+
+  // While placing a sponsor: Enter is "Done", Esc deselects it (both end placing). Left alone while
+  // typing, on a focused button (Enter clicks it already) and while a dialog is open.
+  useEffect(() => {
+    if (!poiId || mode !== 'assign' || dialog || pending) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' && e.key !== 'Escape') return;
+      const t = e.target as HTMLElement;
+      if (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
+      if (e.key === 'Enter' && t.closest('button, a, label')) return;
+      e.preventDefault();
+      setPoiId(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [poiId, mode, dialog, pending]);
 
   if (status === 'missing') return <main className="page narrow"><p>This event doesn't exist. <a href={`#/venue/${venueId}`}>Back to the venue</a></p></main>;
   if (!venue || !ev) return <main className="page"><p className="muted">Loading…</p></main>;
@@ -72,6 +89,8 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
   const pickPoi = (id: string | null) => {
     setPoiId(id);
     if (!id) return;
+    // The right panel shows the booth when one is selected, so let go of it to show the sponsor.
+    setSelArea(null);
     const mine = assigned(id);
     const main = mine.find(a => a.primary) ?? mine[0];
     if (!main) return;
@@ -88,7 +107,8 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
 
   const clickArea = (code: string) => {
     const id = areaId(level.id, code);
-    if (mode === 'assign' && poi) update(e => ({ ...e, assignments: toggleAssignment(e.assignments, poi.id, id) }));
+    // While placing a sponsor, keep its details in the right panel; its "Placed in" list updates as you click.
+    if (mode === 'assign' && poi) { update(e => ({ ...e, assignments: toggleAssignment(e.assignments, poi.id, id) })); return; }
     setSelArea(code);
   };
 
@@ -167,7 +187,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
                   <SegmentFilter<PoiFilter>
                     label="Show"
                     value={poiFilter}
-                    onChange={setPoiFilter}
+                    onChange={f => { setPoiFilter(f); setShowTips(f === 'mapped'); }}
                     options={[{ value: 'all', label: 'All' }, { value: 'mapped', label: 'Placed' }, { value: 'unmapped', label: 'Not Placed' }]}
                   />
                 </>}
@@ -236,9 +256,10 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
                   <button className={tool === 'polygon' ? 'on' : ''} onClick={() => setTool('polygon')} disabled={!r.map}>Polygon</button>
                 </div>
               )}
-              <button className="areas-toggle" aria-pressed={showAreas} onClick={() => setShowAreas(v => !v)}>
-                Areas <span className="knob"><span /></span>
-              </button>
+              <div className="toggles">
+                {mode === 'assign' && <ToggleChip label="Tooltips" on={showTips} onChange={setShowTips} />}
+                <ToggleChip label="Areas" on={showAreas} onChange={setShowAreas} />
+              </div>
             </div>
           </div>
 
@@ -256,7 +277,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
           {mode === 'assign' && poi && (
             <div className="assign-bar">
               <span className="grow">Click areas to place <strong>{poi.name}</strong>. Click again to remove.</span>
-              <button className="close" onClick={() => setPoiId(null)} aria-label="Done" title="Done"><XIcon /></button>
+              <button className="done" onClick={() => setPoiId(null)} aria-keyshortcuts="Enter">Done <ReturnIcon /></button>
             </div>
           )}
 
@@ -269,9 +290,10 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
                 const here = ev.assignments.filter(x => x.areaId === id);
                 const names = here.map(x => poisById.get(x.poiId)?.name).filter(Boolean).join(', ');
                 return {
-                  // Sponsor names above the area: on hover, and kept while the area, or a sponsor in it, is picked or hovered in the list.
+                  // Sponsor names above the area: always with the Tooltips toggle on; otherwise on hover, and kept
+                  // while the area, or a sponsor in it, is picked or hovered in the list.
                   tooltip: mode === 'assign' && names ? names : undefined,
-                  pinTooltip: a.code === selArea || here.some(x => x.poiId === hoverPoi || x.poiId === poiId),
+                  pinTooltip: showTips || a.code === selArea || here.some(x => x.poiId === hoverPoi || x.poiId === poiId),
                   key: a.code, code: a.code, shape: a.shape, label: a.label,
                   highlight: poiAreas.has(id),
                   selected: a.code === selArea,

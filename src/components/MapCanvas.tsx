@@ -51,6 +51,41 @@ interface Props {
 
 const PAD = 24;
 
+// Tooltip box height and pointer size (1 = the design's pointer: 28px wide, tip 8px below the box).
+const TIP_BOX = 21, TIP_SCALE = 0.7;
+const TIP_HEIGHT = Math.ceil(TIP_BOX + 8.22 * TIP_SCALE);
+
+/**
+ * Outline of the sponsor label: a box with 4px corners and the design's pointer, scaled by
+ * TIP_SCALE and centred under it, drawn as one path so there are no seams. `w` is the label's width.
+ */
+function tooltipPath(w: number): string {
+  const r = 4, h = TIP_BOX, k = TIP_SCALE, f = (n: number) => +n.toFixed(2);
+  // The pointer is drawn in the design's coordinates (tip at x = 13.5, joining the box at y = 5),
+  // then scaled around that join and moved under the centre.
+  const X = (n: number) => f(w / 2 + (n - 13.5) * k), Y = (n: number) => f(h + (n - 5) * k);
+  return [
+    `M${r} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${h - r}A${r} ${r} 0 0 1 ${w - r} ${h}`,
+    `H${X(25.0925)}C${X(22.8074)} ${Y(5)} ${X(20.6314)} ${Y(5.97718)} ${X(19.1133)} ${Y(7.68509)}`,
+    `L${X(14.9948)} ${Y(12.3183)}C${X(14.1992)} ${Y(13.2134)} ${X(12.8008)} ${Y(13.2134)} ${X(12.0052)} ${Y(12.3183)}`,
+    `L${X(7.88675)} ${Y(7.68509)}C${X(6.36861)} ${Y(5.97718)} ${X(4.19257)} ${Y(5)} ${X(1.90747)} ${Y(5)}`,
+    `H${r}A${r} ${r} 0 0 1 0 ${h - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`,
+  ].join('');
+}
+
+/** Sponsor label above an area; its width follows the text. */
+function MapTooltip({ x, y, text }: { x: number; y: number; text: string }) {
+  const el = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(0);
+  useLayoutEffect(() => { if (el.current) setW(el.current.offsetWidth); }, [text]);
+  return (
+    <div ref={el} className="map-tooltip" style={{ left: x, top: y, height: TIP_HEIGHT, visibility: w ? undefined : 'hidden' }}>
+      {w > 0 && <svg className="tip-shape" width={w} height={TIP_HEIGHT} viewBox={`0 0 ${w} ${TIP_HEIGHT}`} aria-hidden><path d={tooltipPath(w)} /></svg>}
+      <span className="tip-label">{text}</span>
+    </div>
+  );
+}
+
 /** Big areas (halls) are drawn first, so the booths inside them stay clickable. */
 const boxArea = (shape: Pt[]) => { const [x0, y0, x1, y1] = bounds(shape); return (x1 - x0) * (y1 - y0); };
 
@@ -173,13 +208,13 @@ export function MapCanvas({ src, width, height, background, areas, mode = 'selec
   const unit = Math.max(width, height) / 1000;
   const cursor = mode === 'select' ? (drag.current?.moved ? 'grabbing' : 'grab') : 'crosshair';
 
-  // Labels sit above the top centre of their area at screen size, so they stay readable at any zoom.
+  // Labels sit 24px (on screen) above the centre of their area, at screen size, so they stay readable at any zoom.
   const tips = showAreas && fit.w ? areas.filter(a => a.tooltip && (a.pinTooltip || a.key === hoverKey)).map(a => {
-    const [x0, y0, x1] = bounds(a.shape);
+    const [x0, y0, x1, y1] = bounds(a.shape);
     return {
       key: a.key, text: a.tooltip!,
       x: box.w / 2 + view.x + ((x0 + x1) / 2 - 0.5) * fit.w * view.s,
-      y: box.h / 2 + view.y + (y0 - 0.5) * fit.h * view.s,
+      y: box.h / 2 + view.y + ((y0 + y1) / 2 - 0.5) * fit.h * view.s,
     };
   }) : [];
 
@@ -216,7 +251,7 @@ export function MapCanvas({ src, width, height, background, areas, mode = 'selec
           ))}
         </svg>
       </div>
-      {tips.map(t => <div key={t.key} className="map-tooltip" style={{ left: t.x, top: t.y }}>{t.text}</div>)}
+      {tips.map(t => <MapTooltip key={t.key} x={t.x} y={t.y} text={t.text} />)}
       {mode === 'polygon' && <div className="map-hint">{draft ? 'Click the first corner or press Enter to finish · Esc cancels' : 'Click to place corners'}</div>}
       {mode === 'rect' && <div className="map-hint">Drag to draw a rectangle</div>}
     </div>
