@@ -65,7 +65,8 @@ function outline(el: SVGGraphicsElement, toRoot: DOMMatrix, tol: number): Pt[] {
   const tf = (x: number, y: number): Pt => { const p = new DOMPoint(x, y).matrixTransform(m); return [p.x, p.y]; };
   const tag = el.tagName.toLowerCase();
 
-  if (tag === 'rect') {
+  // Square corners: the four corners. Rounded ones (round booths) are traced like any other shape below.
+  if (tag === 'rect' && !(el as SVGRectElement).rx.baseVal.value && !(el as SVGRectElement).ry.baseVal.value) {
     const r = el as SVGRectElement;
     const x = r.x.baseVal.value, y = r.y.baseVal.value, w = r.width.baseVal.value, h = r.height.baseVal.value;
     return [tf(x, y), tf(x + w, y), tf(x + w, y + h), tf(x, y + h)];

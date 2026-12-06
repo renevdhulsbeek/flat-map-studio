@@ -18,7 +18,7 @@ export function Modal({ title, children, actions, onClose, wide }: { title: stri
 }
 
 export function SaveStatus({ status }: { status: string }) {
-  const text = { saving: 'Saving…', saved: 'All changes saved', error: 'Could not save', loading: 'Loading…', missing: '' }[status] ?? '';
+  const text = { saving: 'Saving…', saved: 'All Changes Saved', error: 'Could not save', loading: 'Loading…', missing: '' }[status] ?? '';
   return <span className={'save-status ' + status}>{text}</span>;
 }
 
@@ -30,6 +30,23 @@ export function FileButton({ accept, onFile, children, className = '' }: { accep
     </label>
   );
 }
+
+/** A POI logo centred in a white 44px tile, as in the POI list and details. */
+export function LogoTile({ url, name, bordered = true }: { url?: string; name: string; bordered?: boolean }) {
+  return <span className={'logo-tile' + (bordered ? ' bordered' : '')}><Logo url={url} name={name} size={32} /></span>;
+}
+
+// The designs use SF Symbols (xmark, plus, minus), which Apple licenses only for its own platforms,
+// so these are drawn to match.
+export const XIcon = ({ size = 12 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden><path d="M2 2l8 8M10 2l-8 8" /></svg>
+);
+export const PlusIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M8 1.5v13M1.5 8h13" /></svg>
+);
+export const MinusIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M1.5 8h13" /></svg>
+);
 
 export function Logo({ url, name, size = 28 }: { url?: string; name: string; size?: number }) {
   const initials = name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();

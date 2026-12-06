@@ -15,7 +15,8 @@ import { useDoc } from '../useDoc';
 import { MapCanvas, type DrawMode } from '../components/MapCanvas';
 import { AreaDetails } from '../components/AreaDetails';
 import { prepareUpload, UploadReport, type PendingUpload } from '../components/MapUpload';
-import { FileButton, Logo, SaveStatus } from '../components/ui';
+import { FileButton, Logo, LogoTile, SaveStatus, XIcon } from '../components/ui';
+import homeIcon from '../assets/home.svg';
 import { ImportDialog } from '../components/ImportDialog';
 import { ChecksDialog } from '../components/ChecksDialog';
 import { ExportDialog } from '../components/ExportDialog';
@@ -118,23 +119,28 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
   const errors = issues.filter(i => i.severity === 'error').length;
   const warnings = issues.length - errors;
 
+  const placedIn = (p: { id: string }) => assigned(p.id).map(a => a.areaId.slice(a.areaId.indexOf('/') + 1)).join(', ');
+  const modeSwitch = (
+    <div className="seg-switch">
+      <button className={mode === 'assign' ? 'on' : ''} onClick={() => { setMode('assign'); setTool('select'); }}>Assign POIs</button>
+      <button className={mode === 'shapes' ? 'on' : ''} onClick={() => { setMode('shapes'); setPoiId(null); }}>Maps &amp; Shapes</button>
+    </div>
+  );
+
   return (
     <div className="workbench">
       <header className="bar">
         <nav className="crumbs">
+          <a href="#/" className="home" aria-label="Venues"><img src={homeIcon} alt="" width={20} height={18} /></a>
           <a href="#/">Venues</a> / <a href={`#/venue/${venueId}`}>{venue.name || venueId}</a> / <span>{ev.name}</span>
-          <SaveStatus status={status} />
         </nav>
+        <SaveStatus status={status} />
         <div className="row">
-          <div className="seg">
-            <button className={mode === 'assign' ? 'on' : ''} onClick={() => { setMode('assign'); setTool('select'); }}>Assign POIs</button>
-            <button className={mode === 'shapes' ? 'on' : ''} onClick={() => { setMode('shapes'); setPoiId(null); }}>Maps &amp; shapes</button>
-          </div>
           <button className="btn" onClick={() => setDialog('import')}>Import POIs</button>
-          <button className={'btn' + (errors ? ' warn' : '')} onClick={() => setDialog('checks')}>
-            Checks {errors > 0 && <span className="badge err">{errors}</span>}{warnings > 0 && <span className="badge">{warnings}</span>}
+          <button className="btn check-btn" onClick={() => setDialog('checks')}>
+            Check {issues.length > 0 && <span className={'count-badge' + (errors ? ' err' : '')} title={`${errors} errors, ${warnings} warnings`}>{issues.length}</span>}
           </button>
-          <button className="btn cta md" onClick={() => setDialog('export')}>Export</button>
+          <button className="btn cta" onClick={() => setDialog('export')}>Export</button>
         </div>
       </header>
       {error && <p className="error banner">{error}</p>}
@@ -144,32 +150,37 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
         <aside className="side">
           {mode === 'assign' ? (
             <>
-              <h3>POIs <span className="count">{mappedCount} / {ev.pois.length} placed</span></h3>
+              <div className="side-head">
+                <h3>Points of Interest</h3>
+                <p>{mappedCount} / {ev.pois.length} placed on the map</p>
+              </div>
               {ev.pois.length === 0 ? (
                 <div className="empty-state">
                   <p className="small">Import the sponsor feed to start placing sponsors on the map.</p>
-                  <button className="btn primary" onClick={() => setDialog('import')}>Import POIs</button>
+                  <button className="btn cta" onClick={() => setDialog('import')}>Import POIs</button>
                 </div>
               ) : (
                 <>
-                  <input placeholder="Search name or tier" value={query} onChange={e => setQuery(e.target.value)} />
-                  <div className="seg small">
-                    {(['all', 'unmapped', 'mapped'] as PoiFilter[]).map(f => (
-                      <button key={f} className={poiFilter === f ? 'on' : ''} onClick={() => setPoiFilter(f)}>{{ all: 'All', unmapped: 'Not placed', mapped: 'Placed' }[f]}</button>
+                  <input className="search" placeholder="Search name or tier" value={query} onChange={e => setQuery(e.target.value)} />
+                  <div className="filter">
+                    {(['all', 'mapped', 'unmapped'] as PoiFilter[]).map(f => (
+                      <button key={f} className={poiFilter === f ? 'on' : ''} onClick={() => setPoiFilter(f)}>
+                        {{ all: 'All', mapped: 'Placed', unmapped: 'Not Placed' }[f]}
+                        {f !== 'all' && <span className={'status ' + (f === 'mapped' ? 'placed' : 'todo')} />}
+                      </button>
                     ))}
                   </div>
                   <ul className="poi-list">
                     {shownPois.map(p => {
-                      const n = assigned(p.id);
-                      const here = n.filter(a => a.areaId.startsWith(level.id + '/')).length;
+                      const where = placedIn(p);
                       return (
                         <li key={p.id} className={p.id === poiId ? 'on' : ''} onClick={() => pickPoi(p.id === poiId ? null : p.id)}>
-                          <Logo url={p.logoUrl} name={p.name} />
+                          <LogoTile url={p.logoUrl} name={p.name} bordered={p.id !== poiId} />
                           <span className="grow">
                             <span className="name">{p.name}</span>
-                            <span className="muted small">{p.tier ?? p.type}{n.length > 0 && ` · ${n.map(a => a.areaId.split('/')[1]).join(', ')}`}</span>
+                            <span className="sub">{p.tier ?? p.type}{where && ` - ${where}`}</span>
                           </span>
-                          {n.length === 0 ? <span className="dot todo" title="Not placed" /> : <span className={'dot done' + (here ? '' : ' elsewhere')} title={here ? 'On this level' : 'On another level'} />}
+                          <span className={'status ' + (where ? 'placed' : 'todo')} title={where ? 'Placed' : 'Not placed'} />
                         </li>
                       );
                     })}
@@ -179,7 +190,10 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
             </>
           ) : (
             <>
-              <h3>Areas on this level <span className="count">{r.areas.length}</span></h3>
+              <div className="side-head">
+                <h3>Areas on this level</h3>
+                <p>{r.areas.length} areas</p>
+              </div>
               <ul className="area-list">
                 {r.areas.map(a => (
                   <li key={a.code} className={a.code === selArea ? 'on' : ''} onClick={() => { setSelArea(a.code); setFocus({ shape: a.shape, n: Date.now() }); }}>
@@ -198,21 +212,23 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
         <section className="stage">
           <div className="toolbar">
             <div className="tabs">
-              {venue.levels.map(l => (
+              {[...venue.levels].sort((a, b) => a.number - b.number).map(l => (
                 <button key={l.id} className={l.id === level.id ? 'on' : ''} onClick={() => { setLevelId(l.id); setSelArea(null); }}>
-                  {l.number} · {levelLabel(l)}
+                  L{l.number} - {levelLabel(l)}
                 </button>
               ))}
             </div>
             <div className="row">
               {mode === 'shapes' && (
-                <div className="seg">
+                <div className="seg-switch small">
                   <button className={tool === 'select' ? 'on' : ''} onClick={() => setTool('select')}>Select</button>
                   <button className={tool === 'rect' ? 'on' : ''} onClick={() => setTool('rect')} disabled={!r.map}>Rectangle</button>
                   <button className={tool === 'polygon' ? 'on' : ''} onClick={() => setTool('polygon')} disabled={!r.map}>Polygon</button>
                 </div>
               )}
-              <label className="check"><input type="checkbox" checked={showAreas} onChange={e => setShowAreas(e.target.checked)} /> Areas</label>
+              <button className="areas-toggle" aria-pressed={showAreas} onClick={() => setShowAreas(v => !v)}>
+                Areas <span className="knob"><span /></span>
+              </button>
             </div>
           </div>
 
@@ -229,9 +245,9 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
 
           {mode === 'assign' && poi && (
             <div className="assign-bar">
-              <Logo url={poi.logoUrl} name={poi.name} size={22} />
-              <span>Click areas to place <strong>{poi.name}</strong>. Click again to remove.</span>
-              <button className="link" onClick={() => setPoiId(null)}>Done</button>
+              <Logo url={poi.logoUrl} name={poi.name} size={24} />
+              <span className="grow">Click areas to place <strong>{poi.name}</strong>. Click again to remove.</span>
+              <button className="close" onClick={() => setPoiId(null)} aria-label="Done" title="Done"><XIcon /></button>
             </div>
           )}
 
@@ -255,12 +271,16 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
               onBackgroundClick={() => setSelArea(null)}
               onDraw={draw}
               focus={focus}
+              footer={modeSwitch}
             />
           ) : (
-            <div className="empty-state center">
-              <p>No map for {levelLabel(level)} yet. Upload one for this event, or add a base map on the venue page.</p>
-              <FileButton accept=".svg,.png,.jpg,.jpeg,.webp" onFile={f => { setMode('shapes'); void upload(f); }} className="primary">Upload event map</FileButton>
-            </div>
+            <>
+              <div className="empty-state center">
+                <p>No map for {levelLabel(level)} yet. Upload one for this event, or add a base map on the venue page.</p>
+                <FileButton accept=".svg,.png,.jpg,.jpeg,.webp" onFile={f => { setMode('shapes'); void upload(f); }} className="primary">Upload event map</FileButton>
+              </div>
+              <div className="map-footer"><div className="map-footer-center">{modeSwitch}</div></div>
+            </>
           )}
         </section>
 
@@ -294,22 +314,24 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
             </>
           ) : poi ? (
             <>
-              <h3>{poi.name}</h3>
-              <div className="poi-card">
-                <Logo url={poi.logoUrl} name={poi.name} size={48} />
-                <div className="muted small">{poi.tier ?? poi.type}<br /><code>{poi.id}</code></div>
+              <div className="poi-head">
+                <LogoTile url={poi.logoUrl} name={poi.name} />
+                <span className="grow">
+                  <span className="name">{poi.name}</span>
+                  <span className="sub">{poi.tier ?? poi.type}</span>
+                </span>
               </div>
-              <span className="lbl">Placed in</span>
-              {assigned(poi.id).length === 0 ? <p className="muted small">Nowhere yet. Click its booth on the map.</p> : (
-                <ul className="poi-mini">
+              <h3>Placed in</h3>
+              {assigned(poi.id).length === 0 ? <p className="muted">Nowhere yet. Click its booth on the map.</p> : (
+                <ul className="placed-in">
                   {assigned(poi.id).map(a => {
                     const [lid, code] = [a.areaId.split('/')[0], a.areaId.slice(a.areaId.indexOf('/') + 1)];
                     const lv = venue.levels.find(l => l.id === lid);
                     return (
                       <li key={a.areaId}>
-                        <button className="link grow" onClick={() => { setLevelId(lid); setSelArea(code); }}>{code} <span className="muted small">{lv ? levelLabel(lv) : lid}</span></button>
+                        <button className="where grow" onClick={() => { setLevelId(lid); setSelArea(code); }}><strong>{code}</strong> - {lv ? levelLabel(lv) : lid}</button>
                         {assigned(poi.id).length > 1 && (a.primary ? <span className="tag">main booth</span> : <button className="link small" onClick={() => update(e => ({ ...e, assignments: setPrimary(e.assignments, poi.id, a.areaId) }))}>make main</button>)}
-                        <button className="icon" title="Remove" onClick={() => update(e => ({ ...e, assignments: toggleAssignment(e.assignments, poi.id, a.areaId) }))}>✕</button>
+                        <button className="close" title="Remove" aria-label={`Remove from ${code}`} onClick={() => update(e => ({ ...e, assignments: toggleAssignment(e.assignments, poi.id, a.areaId) }))}><XIcon /></button>
                       </li>
                     );
                   })}
@@ -317,10 +339,10 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
               )}
             </>
           ) : (
-            <div className="muted small">
+            <div className="level-info">
               <h3>{levelLabel(level)}</h3>
-              <p>{r.areas.length} areas · {r.areas.filter(a => a.kind === 'booth').length} booths</p>
-              <p>{mode === 'assign'
+              <p className="muted">{r.areas.length} areas · {r.areas.filter(a => a.kind === 'booth').length} booths</p>
+              <p className="muted">{mode === 'assign'
                 ? 'Pick a POI on the left, then click its booth on the map. A POI can have several booths, and a booth can hold several POIs.'
                 : 'Upload this event\'s map for the level. Named shapes in an SVG become areas; on an image, draw them.'}</p>
               <label className="check"><input type="radio" checked={(ev.defaultLevelId ?? venue.levels[0].id) === level.id} onChange={() => update(e => ({ ...e, defaultLevelId: level.id }))} /> Show this level first in the app</label>

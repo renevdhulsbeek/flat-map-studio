@@ -15,7 +15,7 @@ async function fetchFile(name: string, type: string): Promise<File> {
 export async function loadExample(): Promise<string> {
   const venue: Venue = {
     id: 'example-expo',
-    name: 'Harbor Expo Center',
+    name: 'Javits Center',
     levels: [
       { id: 'L2', number: 2, name: 'Meeting Rooms', areas: [] },
       { id: 'L1', number: 1, name: 'Exhibition Hall', areas: [] },
@@ -33,7 +33,8 @@ export async function loadExample(): Promise<string> {
   await writeJson(venuePath(venue.id), venue);
 
   const ev: EventDoc = newEvent(venue, 'wtnyc26dec', 'WT New York');
-  const booths = await prepareUpload(await fetchFile('event-level-1.svg', 'image/svg+xml'), `venues/${venue.id}/events/${ev.id}`, 'L1', [], []);
+  const booths = await prepareUpload(await fetchFile('event-level-1-hall-a.svg', 'image/svg+xml'), `venues/${venue.id}/events/${ev.id}`, 'L1', [], []);
+  for (const a of booths.areas) if (a.kind === 'room') a.name = `Room ${a.code}`;
   ev.levels.L1 = { map: booths.asset, areas: booths.areas };
   ev.defaultLevelId = 'L1';
 
@@ -41,7 +42,7 @@ export async function loadExample(): Promise<string> {
   ev.pois = parsePois(feed, 'sponsor');
   ev.poiSources = [{ type: 'sponsor', fileName: 'sponsors.json', importedAt: new Date().toISOString(), count: ev.pois.length }];
   // Place a few sponsors so the map isn't empty; one has two booths.
-  const place: [number, string, boolean?][] = [[0, 'A101', true], [0, 'A102'], [1, 'A103', true], [2, 'A104', true], [3, 'B201', true], [4, 'B202', true], [4, 'B203']];
+  const place: [number, string, boolean?][] = [[0, '200A', true], [0, '200B'], [1, '200C', true], [2, '201A', true], [3, '203B', true], [4, '204A', true], [4, '204B']];
   ev.assignments = place.map(([i, code, primary]) => ({ poiId: ev.pois[i].id, areaId: `L1/${code}`, primary: primary ?? false }));
   await writeJson(eventPath(venue.id, ev.id), ev);
   return `/venue/${venue.id}/event/${ev.id}`;

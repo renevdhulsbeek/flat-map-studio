@@ -2,9 +2,12 @@
 // pan, click an area to select it. In a drawing mode, drag out a rectangle or click the corners of
 // a polygon (click the first corner or press Enter to close it, Escape to cancel).
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Pt } from '../types';
 import { bounds, clamp01, roundPt } from '../geometry';
+import { MinusIcon, PlusIcon } from './ui';
+import fitLeft from '../assets/fit-arrow-left.svg';
+import fitRight from '../assets/fit-arrow-right.svg';
 
 export interface MapArea {
   key: string;
@@ -38,6 +41,8 @@ interface Props {
   /** Change to zoom to an area. */
   /** Zooms to the shape; with `zoom: false`, goes back to 100% instead (the shape is just highlighted). */
   focus?: { shape: Pt[]; n: number; zoom?: boolean } | null;
+  /** Shown centred under the map, next to the zoom controls. */
+  footer?: ReactNode;
 }
 
 const PAD = 24;
@@ -45,7 +50,7 @@ const PAD = 24;
 /** Big areas (halls) are drawn first, so the booths inside them stay clickable. */
 const boxArea = (shape: Pt[]) => { const [x0, y0, x1, y1] = bounds(shape); return (x1 - x0) * (y1 - y0); };
 
-export function MapCanvas({ src, width, height, background, areas, mode = 'select', showAreas = true, showCodes = true, onAreaClick, onBackgroundClick, onDraw, focus }: Props) {
+export function MapCanvas({ src, width, height, background, areas, mode = 'select', showAreas = true, showCodes = true, onAreaClick, onBackgroundClick, onDraw, focus, footer }: Props) {
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -162,6 +167,7 @@ export function MapCanvas({ src, width, height, background, areas, mode = 'selec
   const cursor = mode === 'select' ? (drag.current?.moved ? 'grabbing' : 'grab') : 'crosshair';
 
   return (
+    <div className="map-wrap">
     <div className="map-canvas" ref={outer} onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={() => setHover(null)} style={{ cursor }}>
       <div
         ref={inner}
@@ -193,13 +199,20 @@ export function MapCanvas({ src, width, height, background, areas, mode = 'selec
           ))}
         </svg>
       </div>
-      <div className="map-zoom" onPointerDown={e => e.stopPropagation()}>
-        <button onClick={() => setView(v => ({ s: Math.min(12, v.s * 1.4), x: v.x * 1.4, y: v.y * 1.4 }))} aria-label="Zoom in">+</button>
-        <button onClick={() => setView(v => ({ s: Math.max(0.5, v.s / 1.4), x: v.x / 1.4, y: v.y / 1.4 }))} aria-label="Zoom out">−</button>
-        <button onClick={reset} aria-label="Fit map">⤢</button>
-      </div>
       {mode === 'polygon' && <div className="map-hint">{draft ? 'Click the first corner or press Enter to finish · Esc cancels' : 'Click to place corners'}</div>}
       {mode === 'rect' && <div className="map-hint">Drag to draw a rectangle</div>}
+    </div>
+    <div className="map-footer">
+      <div className="map-footer-center">{footer}</div>
+      <div className="map-zoom">
+        <button onClick={() => setView(v => ({ s: Math.max(0.5, v.s / 1.4), x: v.x / 1.4, y: v.y / 1.4 }))} aria-label="Zoom out" title="Zoom out"><MinusIcon /></button>
+        <button onClick={reset} aria-label="Fit map" title="Fit map">
+          {/* "Fit map" from the design: two arrows pointing inwards, turned 45°. */}
+          <span className="fit-icon" aria-hidden><img className="fit-r" src={fitRight} alt="" /><img className="fit-l" src={fitLeft} alt="" /></span>
+        </button>
+        <button onClick={() => setView(v => ({ s: Math.min(12, v.s * 1.4), x: v.x * 1.4, y: v.y * 1.4 }))} aria-label="Zoom in" title="Zoom in"><PlusIcon /></button>
+      </div>
+    </div>
     </div>
   );
 }
