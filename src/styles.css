@@ -163,8 +163,8 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .side-head p { margin: 0; font-size: 14px; color: #919191; }
 .top-section { display: flex; flex-direction: column; gap: 16px; }
 /* Stays at the top while the sponsor list scrolls underneath. It reaches into the panel's top
-   padding and 8px below itself, so rows disappear behind white; the margins keep it in place. */
-.side .top-section { position: sticky; top: -16px; z-index: 1; background: var(--surface); margin: -16px 0 -8px; padding: 16px 0 8px; }
+   padding and 16px below itself, so rows disappear behind white; the margins keep it in place. */
+.side .top-section { position: sticky; top: -16px; z-index: 1; background: var(--surface); margin: -16px 0 -16px; padding: 16px 0 16px; }
 .side input.search { height: 44px; padding: 8px 12px; border-radius: 8px; font-size: 14px; }
 .side input.search::placeholder { color: #919191; }
 .side .empty-state { padding: 0; text-align: left; }
