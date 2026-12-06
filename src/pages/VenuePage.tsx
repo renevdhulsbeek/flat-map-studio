@@ -4,7 +4,7 @@ import { eventPath, list, readJson, venuePath, writeJson, wsUrl } from '../api';
 import { levelLabel, newEvent, slug } from '../model';
 import { useDoc } from '../useDoc';
 import { go } from '../router';
-import { SaveStatus } from '../components/ui';
+import { SaveStatus, XIcon } from '../components/ui';
 
 export function VenuePage({ venueId }: { venueId: string }) {
   const { data: venue, update, status } = useDoc<Venue>(venuePath(venueId));
@@ -65,7 +65,7 @@ export function VenuePage({ venueId }: { venueId: string }) {
               return (
                 <tr key={e.id}>
                   <td><a className="event-title" href={`#/venue/${venue.id}/event/${e.id}`}>{e.name}</a></td>
-                  <td><code>{e.id}</code></td>
+                  <td><span className="code-pill">{e.id}</span></td>
                   <td>{placed} / {e.pois.length} placed</td>
                   <td>{e.lastExport ? <>Revision {e.lastExport.revision} <span className="muted small">· {new Date(e.lastExport.at).toLocaleString()}</span></> : <span className="muted">Not exported</span>}</td>
                   <td className="actions"><a className="btn small" href={`#/venue/${venue.id}/event/${e.id}`}>Open</a></td>
@@ -116,10 +116,8 @@ export function VenuePage({ venueId }: { venueId: string }) {
                 <td className="actions">
                   <a className="btn small" href={`#/venue/${venue.id}/level/${l.id}`}>Edit map</a>
                   <button className="remove" title="Delete level" aria-label={`Delete ${levelLabel(l)}`} onClick={() => confirm(`Delete ${levelLabel(l)} and its areas?`) && setLevels(ls => ls.filter(x => x.id !== l.id))}>
-                    {/* "Remove" from the design: a 17×19 trash icon in a 40×40 hit area. */}
-                    <svg width="17" height="19" viewBox="0 0 17 19" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                      <path d="M1 4.25h15M6 4.25V2.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.75M2.75 4.25l.9 12.1a1.6 1.6 0 0 0 1.6 1.5h6.5a1.6 1.6 0 0 0 1.6-1.5l.9-12.1M6.5 7.5v7M8.5 7.5v7M10.5 7.5v7" />
-                    </svg>
+                    {/* "Remove" from the design: a 24px button with an ×. */}
+                    <XIcon />
                   </button>
                 </td>
               </tr>

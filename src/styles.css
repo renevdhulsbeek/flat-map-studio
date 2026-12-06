@@ -68,8 +68,9 @@ label { display: block; }
 button.icon { border: 0; background: none; cursor: pointer; color: var(--muted); padding: 4px 8px; border-radius: 999px; font-size: 12px; }
 button.icon:hover { background: var(--fill); color: var(--text); }
 /* Remove: red trash icon in a 40px round hit area. */
-button.remove { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 99px; background: none; color: #fa0000; cursor: pointer; vertical-align: middle; }
-button.remove:hover { background: #fdeeee; }
+/* 24px × button, 16px from the button before it. */
+button.remove { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 16px; padding: 0; border: 0; border-radius: 99px; background: none; color: #161616; cursor: pointer; vertical-align: middle; }
+button.remove:hover { background: rgba(127, 127, 127, .18); }
 button.link { border: 0; background: none; padding: 0; color: var(--text); cursor: pointer; font: inherit; letter-spacing: inherit; text-align: left; text-decoration: underline; text-decoration-color: #ccc; text-underline-offset: 3px; }
 button.link:hover { text-decoration-color: var(--text); }
 button.link.small { font-size: 12px; }
@@ -123,7 +124,9 @@ table.levels { width: 100%; border-collapse: collapse; }
 table.levels th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 500; padding: 0 12px 12px; }
 table.levels th:first-child, table.levels td:first-child { padding-left: 0; }
 table.levels th:last-child, table.levels td:last-child { padding-right: 0; }
-table.levels td { padding: 16px 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+table.levels td { padding: 16px 12px; border-top: 1px solid var(--line); vertical-align: middle; font-size: 16px; }
+/* Event code on the venue page: green pill. */
+.code-pill { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 99px; background: #ccfeba; color: #203d16; font-size: 14px; font-weight: 400; line-height: 20px; white-space: nowrap; }
 table.levels td.actions { white-space: nowrap; text-align: right; }
 table.levels tr:not(.new-event) td input { max-width: 360px; }
 table.events .event-title { font-size: 16px; font-weight: 500; }
