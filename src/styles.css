@@ -150,7 +150,7 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .bar .check-btn:has(.count-badge) { padding-right: 8px; }
 .count-badge { display: inline-flex; align-items: center; height: 24px; padding: 0 12px; border-radius: 99px; background: #faaf1a; color: #000; }
 .count-badge.err { background: #fa0000; color: #fff; }
-.panes { flex: 1; display: grid; grid-template-columns: 300px 1fr 300px; gap: 24px; padding: 16px; min-height: 0; }
+.panes { flex: 1; display: grid; grid-template-columns: 300px 1fr 300px; gap: 16px; padding: 16px; min-height: 0; }
 .side { background: var(--surface); border-radius: var(--radius); padding: 16px; overflow: auto; display: flex; flex-direction: column; gap: 24px; }
 .side > * { flex-shrink: 0; }
 /* Left column: the scrollbar's space is always kept (so nothing shifts when it appears), and the
@@ -184,9 +184,10 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .status.placed::after { background: #00b353; }
 
 .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-/* The map column is at most 1120px wide (the map's design width) and stays centred; the tabs,
-   bars and controls line up with it. */
-.stage > *, .map-wrap { width: 100%; max-width: 1120px; margin-inline: auto; }
+/* The tabs row and the bars use the full column (16px from the side panels); the map and the
+   controls under it are at most 1120px wide (the map's design width) and stay centred. */
+.stage > * { width: 100%; max-width: 1120px; margin-inline: auto; }
+.stage > .toolbar, .stage > .assign-bar, .stage > .source-bar { max-width: none; }
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
 .toolbar .row { align-items: center; }
 .tabs { display: flex; align-items: center; background: var(--surface); border-radius: var(--radius); flex-wrap: wrap; }
@@ -199,7 +200,7 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .areas-toggle .knob { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: var(--fill); }
 .areas-toggle .knob span { width: 12px; height: 12px; border-radius: 8px; background: #161616; transition: transform .15s, background .15s; }
 .areas-toggle[aria-pressed=false] .knob span { background: #cccccb; transform: scale(.6); }
-.source-bar, .assign-bar { display: flex; align-items: center; gap: 8px; padding: 8px; font-size: 14px; border-radius: 8px; background: var(--surface); flex-wrap: wrap; margin-bottom: 16px; }
+.source-bar, .assign-bar { display: flex; align-items: center; gap: 8px; padding: 8px; font-size: 14px; border-radius: 8px; background: var(--surface); flex-wrap: wrap; margin-bottom: 24px; }
 .source-bar { padding-left: 16px; border-radius: 99px; }
 .assign-bar { height: 36px; padding: 0 6px 0 12px; font-size: 13px; background: #161616; color: #fff; }
 /* 16px between the tabs and the assign bar; 24px when the map follows the tabs directly. */
