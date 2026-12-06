@@ -15,7 +15,7 @@ import { useDoc } from '../useDoc';
 import { MapCanvas, type DrawMode } from '../components/MapCanvas';
 import { AreaDetails } from '../components/AreaDetails';
 import { prepareUpload, UploadReport, type PendingUpload } from '../components/MapUpload';
-import { FileButton, LogoTile, SaveStatus, XIcon } from '../components/ui';
+import { FileButton, LogoTile, SaveStatus, SegmentFilter, XIcon } from '../components/ui';
 import homeIcon from '../assets/home.svg';
 import { ImportDialog } from '../components/ImportDialog';
 import { ChecksDialog } from '../components/ChecksDialog';
@@ -163,13 +163,12 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
                 <h3>Points of Interest</h3>
                 {ev.pois.length > 0 && <>
                   <input className="search" placeholder="Search name or tier" value={query} onChange={e => setQuery(e.target.value)} />
-                  <div className="filter">
-                    {(['all', 'mapped', 'unmapped'] as PoiFilter[]).map(f => (
-                      <button key={f} className={poiFilter === f ? 'on' : ''} onClick={() => setPoiFilter(f)}>
-                        {{ all: 'All', mapped: 'Placed', unmapped: 'Not Placed' }[f]}
-                      </button>
-                    ))}
-                  </div>
+                  <SegmentFilter<PoiFilter>
+                    label="Show"
+                    value={poiFilter}
+                    onChange={setPoiFilter}
+                    options={[{ value: 'all', label: 'All' }, { value: 'mapped', label: 'Placed' }, { value: 'unmapped', label: 'Not Placed' }]}
+                  />
                 </>}
               </div>
               {ev.pois.length === 0 ? (

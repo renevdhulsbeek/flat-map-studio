@@ -1,4 +1,40 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+
+/**
+ * Pill-shaped segmented control. The black "selected" pill is one shape that slides and resizes
+ * to the option you pick, instead of jumping.
+ */
+export function SegmentFilter<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label?: string }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const [pill, setPill] = useState<{ left: number; width: number; animate: boolean } | null>(null);
+
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    // Measure the chosen option; again whenever the control changes size (e.g. once fonts load).
+    const measure = (animate: boolean) => {
+      const btn = el.querySelector<HTMLElement>(`[data-value="${CSS.escape(value)}"]`);
+      if (btn) setPill(p => ({ left: btn.offsetLeft, width: btn.offsetWidth, animate: animate && !!p }));
+    };
+    measure(true);
+    // A new observer reports once straight away; skip that, or it would cut the slide short.
+    let first = true;
+    const ro = new ResizeObserver(() => { if (first) { first = false; return; } measure(false); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [value]);
+
+  return (
+    <div className="segment-filter" ref={wrap} role="radiogroup" aria-label={label}>
+      {pill && <span className={'segment-pill' + (pill.animate ? ' animate' : '')} style={{ transform: `translateX(${pill.left}px)`, width: pill.width }} aria-hidden />}
+      {options.map(o => (
+        <button key={o.value} data-value={o.value} role="radio" aria-checked={o.value === value} className={o.value === value ? 'on' : ''} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function Modal({ title, children, actions, onClose, wide }: { title: string; children: ReactNode; actions?: ReactNode; onClose: () => void; wide?: boolean }) {
   useEffect(() => {

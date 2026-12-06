@@ -170,15 +170,15 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .side .empty-state { padding: 0; text-align: left; }
 
 /* POI filter: one outlined pill, the chosen option a black pill inside it */
-.filter { display: inline-flex; align-self: flex-start; gap: 4px; height: 36px; padding-right: 16px; border: 1px solid #e5e5e5; border-radius: 99px; }
-.filter button { display: inline-flex; align-items: center; height: 100%; padding: 0 0 0 8px; border: 0; border-radius: 99px; background: none; font: inherit; font-weight: 500; letter-spacing: inherit; color: #919191; cursor: pointer; white-space: nowrap; }
-.filter button:first-child { width: 64px; justify-content: center; padding: 0 12px; }
-.filter button:hover:not(.on) { color: var(--text); }
-.filter button.on { background: #161616; color: #fff; }
-/* A chosen "Placed" / "Not placed" becomes a pill without moving its neighbours; the last one
-   reaches the edge, like "All" does on the left. */
-.filter button.on:not(:first-child) { padding-right: 6px; margin-right: -6px; }
-.filter button.on:last-child { padding-right: 16px; margin-right: -16px; }
+/* Segmented filter: outlined pill; the black selected pill slides to the chosen option. */
+.segment-filter { position: relative; display: inline-flex; align-self: flex-start; height: 36px; border: 1px solid #e5e5e5; border-radius: 99px; }
+.segment-filter button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; min-width: 64px; height: 100%; padding: 0 12px; border: 0; border-radius: 99px; background: none; font: inherit; font-size: 13px; font-weight: 500; letter-spacing: inherit; color: #919191; cursor: pointer; white-space: nowrap; transition: color .25s ease; }
+.segment-filter button:first-child { padding: 0 8px; }
+.segment-filter button:hover:not(.on) { color: var(--text); }
+.segment-filter button.on { color: #fff; }
+.segment-pill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 99px; background: #161616; }
+.segment-pill.animate { transition: transform .3s cubic-bezier(.3, .7, .2, 1), width .3s cubic-bezier(.3, .7, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .segment-pill.animate, .segment-filter button { transition: none; } }
 .status { display: inline-grid; place-items: center; width: 22px; height: 24px; flex: none; }
 .status::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #faaf1a; }
 .status.placed::after { background: #00b353; }
