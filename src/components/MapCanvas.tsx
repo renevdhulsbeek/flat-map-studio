@@ -22,6 +22,10 @@ export interface MapArea {
   /** Comes from the venue rather than the event. */
   inherited?: boolean;
   muted?: boolean;
+  /** Text for the label above the area (e.g. the sponsors placed there), shown on hover. */
+  tooltip?: string;
+  /** Keep the label showing without hover. */
+  pinTooltip?: boolean;
 }
 
 export type DrawMode = 'select' | 'rect' | 'polygon';
@@ -57,6 +61,7 @@ export function MapCanvas({ src, width, height, background, areas, mode = 'selec
   const [view, setView] = useState({ s: 1, x: 0, y: 0 });
   const [draft, setDraft] = useState<Pt[] | null>(null);
   const [hover, setHover] = useState<Pt | null>(null);
+  const [hoverKey, setHoverKey] = useState<string | null>(null);
   const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean; start?: Pt; target?: string } | null>(null);
 
   // Size of the map at 100%: fit inside the viewport.
@@ -124,6 +129,8 @@ export function MapCanvas({ src, width, height, background, areas, mode = 'selec
   const onPointerMove = (e: React.PointerEvent) => {
     if (mode !== 'select') setHover(toMap(e));
     const d = drag.current;
+    const over = mode === 'select' && !d?.moved ? (e.target as Element).closest('[data-key]')?.getAttribute('data-key') ?? null : null;
+    if (over !== hoverKey) setHoverKey(over);
     if (!d) return;
     if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) d.moved = true;
     if (!d.moved) return;
@@ -166,9 +173,19 @@ export function MapCanvas({ src, width, height, background, areas, mode = 'selec
   const unit = Math.max(width, height) / 1000;
   const cursor = mode === 'select' ? (drag.current?.moved ? 'grabbing' : 'grab') : 'crosshair';
 
+  // Labels sit above the top centre of their area at screen size, so they stay readable at any zoom.
+  const tips = showAreas && fit.w ? areas.filter(a => a.tooltip && (a.pinTooltip || a.key === hoverKey)).map(a => {
+    const [x0, y0, x1] = bounds(a.shape);
+    return {
+      key: a.key, text: a.tooltip!,
+      x: box.w / 2 + view.x + ((x0 + x1) / 2 - 0.5) * fit.w * view.s,
+      y: box.h / 2 + view.y + (y0 - 0.5) * fit.h * view.s,
+    };
+  }) : [];
+
   return (
     <div className="map-wrap">
-    <div className="map-canvas" ref={outer} onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={() => setHover(null)} style={{ cursor }}>
+    <div className="map-canvas" ref={outer} onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={() => { setHover(null); setHoverKey(null); }} style={{ cursor }}>
       <div
         ref={inner}
         className="map-inner"
@@ -185,7 +202,7 @@ export function MapCanvas({ src, width, height, background, areas, mode = 'selec
             const fs = Math.min((x1 - x0) * width / Math.max(a.code.length * 0.62, 1.5), (y1 - y0) * height * 0.45, unit * 18);
             return (
               <g key={a.key} data-key={a.key} className={['area', a.highlight && 'hl', a.selected && 'sel', a.filled && 'filled', a.inherited && 'inherited', a.muted && 'muted'].filter(Boolean).join(' ')}>
-                <title>{a.code}</title>
+                {!a.tooltip && <title>{a.code}</title>}
                 <polygon points={pts(a.shape)} />
                 {showCodes && fs > unit * 2.5 && <text x={a.label[0] * width} y={a.label[1] * height} fontSize={fs}>{a.code}</text>}
               </g>
@@ -199,6 +216,7 @@ export function MapCanvas({ src, width, height, background, areas, mode = 'selec
           ))}
         </svg>
       </div>
+      {tips.map(t => <div key={t.key} className="map-tooltip" style={{ left: t.x, top: t.y }}>{t.text}</div>)}
       {mode === 'polygon' && <div className="map-hint">{draft ? 'Click the first corner or press Enter to finish · Esc cancels' : 'Click to place corners'}</div>}
       {mode === 'rect' && <div className="map-hint">Drag to draw a rectangle</div>}
     </div>

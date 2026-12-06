@@ -34,6 +34,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
   const [tool, setTool] = useState<DrawMode>('select');
   const [poiId, setPoiId] = useState<string | null>(null);
   const [selArea, setSelArea] = useState<string | null>(null);
+  const [hoverPoi, setHoverPoi] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [poiFilter, setPoiFilter] = useState<PoiFilter>('all');
   const [focus, setFocus] = useState<{ shape: Pt[]; n: number; zoom?: boolean } | null>(null);
@@ -182,7 +183,8 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
                     {shownPois.map(p => {
                       const where = placedIn(p);
                       return (
-                        <li key={p.id} className={p.id === poiId ? 'on' : ''} onClick={() => pickPoi(p.id === poiId ? null : p.id)}>
+                        <li key={p.id} className={p.id === poiId ? 'on' : ''} onClick={() => pickPoi(p.id === poiId ? null : p.id)}
+                          onMouseEnter={() => setHoverPoi(p.id)} onMouseLeave={() => setHoverPoi(h => (h === p.id ? null : h))}>
                           <LogoTile url={p.logoUrl} name={p.name} bordered={p.id !== poiId} />
                           <span className="grow">
                             <span className="name">{p.name}</span>
@@ -264,7 +266,12 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
               showAreas={showAreas}
               areas={r.areas.map(a => {
                 const id = areaId(level.id, a.code);
+                const here = ev.assignments.filter(x => x.areaId === id);
+                const names = here.map(x => poisById.get(x.poiId)?.name).filter(Boolean).join(', ');
                 return {
+                  // Sponsor names above the area: on hover, and kept while the area, or a sponsor in it, is picked or hovered in the list.
+                  tooltip: mode === 'assign' && names ? names : undefined,
+                  pinTooltip: a.code === selArea || here.some(x => x.poiId === hoverPoi || x.poiId === poiId),
                   key: a.code, code: a.code, shape: a.shape, label: a.label,
                   highlight: poiAreas.has(id),
                   selected: a.code === selArea,

@@ -270,6 +270,8 @@ button.close:hover { background: rgba(127, 127, 127, .18); }
 .fit-icon img { position: absolute; top: 6px; width: 10.41px; height: 12px; }
 .fit-icon .fit-l { left: 1px; }
 .fit-icon .fit-r { left: 12.59px; transform: scaleX(-1); }
+/* Sponsor label above an area: on hover, and kept while the area or its sponsor is picked. */
+.map-tooltip { position: absolute; z-index: 1; transform: translate(-50%, calc(-100% - 10px)); display: flex; align-items: center; height: 24px; padding: 3px 8px 4px; border: 1px solid #fff; border-radius: 8px; background: #00b353; color: #fff; font-size: 13px; font-weight: 500; line-height: normal; white-space: nowrap; pointer-events: none; }
 .map-hint { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); background: var(--text); color: #fff; padding: 6px 14px; border-radius: 999px; font-size: 12px; pointer-events: none; }
 
 /* modals */
