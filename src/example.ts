@@ -17,8 +17,8 @@ export async function loadExample(): Promise<string> {
     id: 'example-expo',
     name: 'Javits Center',
     levels: [
-      { id: 'L2', number: 2, name: 'Meeting Rooms', areas: [] },
       { id: 'L1', number: 1, name: 'Exhibition Hall', areas: [] },
+      { id: 'L2', number: 2, name: 'Meeting Rooms', areas: [] },
     ],
   };
   for (const level of venue.levels) {

@@ -100,7 +100,6 @@ button.link.small { font-size: 12px; }
 .title-input { font: inherit; font-size: 32px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.15; padding: 4px 10px; margin-left: -10px; background: none; width: auto; min-width: 280px; max-width: 100%; field-sizing: content; }
 .title-input:hover { background: var(--fill); }
 .panel { background: var(--surface); border-radius: var(--radius); padding: 28px 32px; margin-top: 24px; }
-.panel > h2 + p.muted { margin-top: -12px; margin-bottom: 20px; }
 .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .columns .panel { margin-top: 0; }
 .crumbs { display: flex; gap: 8px; align-items: center; color: var(--muted); margin-bottom: 16px; flex-wrap: wrap; font-size: 13px; }
@@ -114,6 +113,7 @@ button.link.small { font-size: 12px; }
 .card { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 28px; background: var(--surface); border-radius: var(--radius); color: var(--text); transition: box-shadow .15s; }
 .card:hover { text-decoration: none; box-shadow: 0 0 0 1px var(--text); }
 .card strong { font-size: 16px; font-weight: 500; }
+.card .muted.small { font-size: 16px; }
 .card .arrow { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 40px; flex: none; color: #000; }
 .empty-state { padding: 40px 24px; border-radius: var(--radius); text-align: center; margin: 0; background: var(--surface); }
 .empty-state p { color: var(--muted); }
@@ -125,6 +125,7 @@ table.levels th { text-align: left; font-size: 11px; text-transform: uppercase; 
 table.levels th:first-child, table.levels td:first-child { padding-left: 0; }
 table.levels th:last-child, table.levels td:last-child { padding-right: 0; }
 table.levels td { padding: 16px 12px; border-top: 1px solid var(--line); vertical-align: middle; font-size: 16px; }
+table.levels .muted.small { font-size: 16px; }
 /* Event code on the venue page: green pill. */
 .code-pill { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 99px; background: #ccfeba; color: #203d16; font-size: 14px; font-weight: 400; line-height: 20px; white-space: nowrap; }
 table.levels td.actions { white-space: nowrap; text-align: right; }
@@ -134,7 +135,8 @@ table.events tr.add-row td { padding-top: 20px; padding-bottom: 0; }
 table.events tr.new-event td { padding: 20px 0 0; }
 table.events tr.new-event p { margin: 10px 0 0; }
 .thumb { max-width: 220px; max-height: 160px; border-radius: var(--radius-sm); background: #fff; box-shadow: 0 0 0 1px var(--line); }
-.thumb.small { box-sizing: content-box; max-width: 96px; max-height: 64px; padding: 8px; border: 1px solid #f4f4f3; box-shadow: none; display: block; }
+/* Level map thumbnails on the venue page: all one size (120×80), the map fitted inside. */
+.thumb.small { box-sizing: border-box; width: 120px; height: 80px; max-width: none; max-height: none; padding: 8px; border: 1px solid #f4f4f3; box-shadow: none; display: block; object-fit: contain; }
 .thumb-link { display: inline-block; border-radius: var(--radius-sm); }
 .thumb-link:hover .thumb { border-color: #cccccb; }
 

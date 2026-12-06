@@ -103,7 +103,6 @@ export function VenuePage({ venueId }: { venueId: string }) {
 
       <section className="panel">
         <h2>Levels</h2>
-        <p className="muted">The base map of each level and its permanent spaces. Events use these unless they upload a map of their own.</p>
         <table className="levels events">
           <thead><tr><th>Level</th><th>Name</th><th>Base map</th><th>Areas</th><th /></tr></thead>
           <tbody>
