@@ -15,7 +15,7 @@ import { useDoc } from '../useDoc';
 import { MapCanvas, type DrawMode } from '../components/MapCanvas';
 import { AreaDetails } from '../components/AreaDetails';
 import { prepareUpload, UploadReport, type PendingUpload } from '../components/MapUpload';
-import { FileButton, Logo, LogoTile, SaveStatus, XIcon } from '../components/ui';
+import { FileButton, LogoTile, SaveStatus, XIcon } from '../components/ui';
 import homeIcon from '../assets/home.svg';
 import { ImportDialog } from '../components/ImportDialog';
 import { ChecksDialog } from '../components/ChecksDialog';
@@ -67,7 +67,6 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
     .filter(p => !q || p.name.toLowerCase().includes(q) || p.tier?.toLowerCase().includes(q))
     .filter(p => poiFilter === 'all' || (poiFilter === 'mapped') === assigned(p.id).length > 0)
     .sort((a, b) => a.name.localeCompare(b.name));
-  const mappedCount = ev.pois.filter(p => assigned(p.id).length).length;
 
   const pickPoi = (id: string | null) => {
     setPoiId(id);
@@ -160,17 +159,9 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
         <aside className="side">
           {mode === 'assign' ? (
             <>
-              <div className="side-head">
+              <div className="top-section">
                 <h3>Points of Interest</h3>
-                <p>{mappedCount} / {ev.pois.length} placed on the map</p>
-              </div>
-              {ev.pois.length === 0 ? (
-                <div className="empty-state">
-                  <p className="small">Import the sponsor feed to start placing sponsors on the map.</p>
-                  <button className="btn cta" onClick={() => setDialog('import')}>Import POIs</button>
-                </div>
-              ) : (
-                <>
+                {ev.pois.length > 0 && <>
                   <input className="search" placeholder="Search name or tier" value={query} onChange={e => setQuery(e.target.value)} />
                   <div className="filter">
                     {(['all', 'mapped', 'unmapped'] as PoiFilter[]).map(f => (
@@ -179,6 +170,15 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
                       </button>
                     ))}
                   </div>
+                </>}
+              </div>
+              {ev.pois.length === 0 ? (
+                <div className="empty-state">
+                  <p className="small">Import the sponsor feed to start placing sponsors on the map.</p>
+                  <button className="btn cta" onClick={() => setDialog('import')}>Import POIs</button>
+                </div>
+              ) : (
+                <>
                   <ul className="poi-list">
                     {shownPois.map(p => {
                       const where = placedIn(p);
@@ -254,7 +254,6 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
 
           {mode === 'assign' && poi && (
             <div className="assign-bar">
-              <Logo url={poi.logoUrl} name={poi.name} size={24} />
               <span className="grow">Click areas to place <strong>{poi.name}</strong>. Click again to remove.</span>
               <button className="close" onClick={() => setPoiId(null)} aria-label="Done" title="Done"><XIcon /></button>
             </div>

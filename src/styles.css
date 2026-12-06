@@ -139,6 +139,7 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .bar { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 24px; background: var(--surface); }
 .bar .crumbs { margin: 0; height: 40px; font-size: 14px; font-weight: 500; color: #919191; }
 .bar .crumbs a { color: #919191; }
+.bar .crumbs a:hover { color: #161616; text-decoration: none; }
 .bar .crumbs span:not(.save-status) { color: rgba(19, 19, 20, .8); }
 .bar .crumbs .home { display: inline-flex; }
 .bar .save-status { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; font-size: 14px; font-weight: 500; color: var(--text); }
@@ -160,7 +161,11 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .side h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.25px; line-height: 20px; color: var(--text); text-transform: none; margin: 0; }
 .side-head { display: flex; flex-direction: column; gap: 8px; }
 .side-head p { margin: 0; font-size: 14px; color: #919191; }
-.side input.search { height: 48px; padding: 8px 12px; border-radius: 8px; font-size: 15px; }
+.top-section { display: flex; flex-direction: column; gap: 16px; }
+/* Stays at the top while the sponsor list scrolls underneath. It reaches into the panel's top
+   padding and 8px below itself, so rows disappear behind white; the margins keep it in place. */
+.side .top-section { position: sticky; top: -16px; z-index: 1; background: var(--surface); margin: -16px 0 -8px; padding: 16px 0 8px; }
+.side input.search { height: 44px; padding: 8px 12px; border-radius: 8px; font-size: 14px; }
 .side input.search::placeholder { color: #919191; }
 .side .empty-state { padding: 0; text-align: left; }
 
@@ -178,8 +183,11 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .status::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #faaf1a; }
 .status.placed::after { background: #00b353; }
 
-.stage { display: flex; flex-direction: column; gap: 13px; min-width: 0; min-height: 0; }
-.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+/* The map column is at most 1120px wide (the map's design width) and stays centred; the tabs,
+   bars and controls line up with it. */
+.stage > *, .map-wrap { width: 100%; max-width: 1120px; margin-inline: auto; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
 .toolbar .row { align-items: center; }
 .tabs { display: flex; align-items: center; background: var(--surface); border-radius: var(--radius); flex-wrap: wrap; }
 .tabs button { height: 48px; padding: 8px 16px; border: 0; border-radius: var(--radius); background: none; font: inherit; font-weight: 600; letter-spacing: -0.25px; cursor: pointer; color: rgba(22, 22, 22, .4); }
@@ -191,10 +199,11 @@ table.events tr.new-event p { margin: 10px 0 0; }
 .areas-toggle .knob { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: var(--fill); }
 .areas-toggle .knob span { width: 12px; height: 12px; border-radius: 8px; background: #161616; transition: transform .15s, background .15s; }
 .areas-toggle[aria-pressed=false] .knob span { background: #cccccb; transform: scale(.6); }
-.source-bar, .assign-bar { display: flex; align-items: center; gap: 8px; padding: 8px; font-size: 14px; border-radius: 8px; background: var(--surface); flex-wrap: wrap; }
+.source-bar, .assign-bar { display: flex; align-items: center; gap: 8px; padding: 8px; font-size: 14px; border-radius: 8px; background: var(--surface); flex-wrap: wrap; margin-bottom: 16px; }
 .source-bar { padding-left: 16px; border-radius: 99px; }
-.assign-bar { background: #161616; color: #fff; }
-.assign-bar .logo { border-radius: 8px; box-shadow: none; }
+.assign-bar { height: 36px; padding: 0 6px 0 12px; font-size: 13px; background: #161616; color: #fff; }
+/* 16px between the tabs and the assign bar; 24px when the map follows the tabs directly. */
+.toolbar:has(+ .assign-bar) { margin-bottom: 16px; }
 button.close { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 99px; background: none; color: inherit; cursor: pointer; flex: none; }
 button.close:hover { background: rgba(127, 127, 127, .18); }
 
@@ -207,14 +216,14 @@ button.close:hover { background: rgba(127, 127, 127, .18); }
 .seg-switch.small button { height: 32px; padding: 0 12px; }
 
 .poi-list, .area-list, .placed-in { list-style: none; padding: 0; margin: 0; }
-.poi-list li { display: flex; align-items: center; gap: 8px; padding: 12px 8px; cursor: pointer; }
+.poi-list li { display: flex; align-items: center; gap: 8px; padding: 8px; cursor: pointer; }
 .poi-list li:hover, .area-list li:hover { background: #f9f9f8; }
 .poi-list li.on, .area-list li.on { background: var(--fill); }
 .poi-list .name, .poi-head .name { display: block; font-size: 16px; font-weight: 600; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .poi-list .sub, .poi-head .sub { display: block; margin-top: 4px; font-size: 15px; line-height: 20px; letter-spacing: -0.25px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* List rows are a step smaller than the details header (design: 15px name, 14px second line). */
-.poi-list .name { font-size: 15px; letter-spacing: 0; }
-.poi-list .sub { font-size: 14px; margin-top: 0; }
+.poi-list .name { font-size: 14px; letter-spacing: 0; }
+.poi-list .sub { font-size: 14px; margin-top: 0; color: #727272; }
 .logo-tile { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 8px; background: #fff; overflow: hidden; }
 .logo-tile.bordered { box-shadow: inset 0 0 0 1px #e5e5e5; }
 .logo-tile .logo { box-shadow: none; border-radius: 0; background: none; }
@@ -235,7 +244,7 @@ button.close:hover { background: rgba(127, 127, 127, .18); }
 .area-details .value { padding: 6px 0; font-weight: 500; }
 
 /* map: a white card, with the mode switch and zoom underneath */
-.map-wrap { flex: 1; display: flex; flex-direction: column; gap: 40px; min-height: 0; margin: 3px 0 9px; }
+.map-wrap { flex: 1; display: flex; flex-direction: column; gap: 40px; min-height: 0; margin-bottom: 9px; }
 .map-canvas { position: relative; flex: 1; overflow: hidden; background: var(--surface); border-radius: 24px; touch-action: none; user-select: none; }
 .map-inner { position: absolute; transform-origin: center; background: #fff; }
 .map-inner img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
