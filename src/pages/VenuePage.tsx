@@ -4,7 +4,7 @@ import { eventPath, list, readJson, venuePath, writeJson, wsUrl } from '../api';
 import { levelLabel, newEvent, slug } from '../model';
 import { useDoc } from '../useDoc';
 import { go } from '../router';
-import { SaveStatus, XIcon } from '../components/ui';
+import { Dropdown, SaveStatus, XIcon } from '../components/ui';
 
 export function VenuePage({ venueId }: { venueId: string }) {
   const { data: venue, update, status } = useDoc<Venue>(venuePath(venueId));
@@ -80,10 +80,10 @@ export function VenuePage({ venueId }: { venueId: string }) {
                     <label className="grow"><span className="lbl">Name</span><input value={evForm.name} onChange={e => setEvForm({ ...evForm, name: e.target.value })} placeholder="World Tour New York" onKeyDown={e => e.key === 'Enter' && createEvent()} /></label>
                     {events.length > 0 && (
                       <label className="grow"><span className="lbl">Start from</span>
-                        <select value={evForm.copy} onChange={e => setEvForm({ ...evForm, copy: e.target.value })}>
+                        <Dropdown value={evForm.copy} onChange={e => setEvForm({ ...evForm, copy: e.target.value })}>
                           <option value="">An empty event</option>
                           {events.map(e => <option key={e.id} value={e.id}>The maps and booths of {e.name}</option>)}
-                        </select>
+                        </Dropdown>
                       </label>
                     )}
                     <button className="btn cta lg" onClick={createEvent} disabled={!slug(evForm.id) || !evForm.name.trim()}>Create event</button>

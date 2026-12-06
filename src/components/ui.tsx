@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { DEMO } from '../api';
 
 /**
@@ -96,8 +96,8 @@ export function FileButton({ accept, onFile, children, className = '' }: { accep
 }
 
 /** A POI logo (28px) centred in a white 40px tile, as in the POI list and details. */
-export function LogoTile({ url, name, bordered = true }: { url?: string; name: string; bordered?: boolean }) {
-  return <span className={'logo-tile' + (bordered ? ' bordered' : '')}><Logo url={url} name={name} size={28} /></span>;
+export function LogoTile({ url, name, bordered = true, size = 40, logoSize = 28 }: { url?: string; name: string; bordered?: boolean; size?: number; logoSize?: number }) {
+  return <span className={'logo-tile' + (bordered ? ' bordered' : '')} style={size !== 40 ? { width: size, height: size } : undefined}><Logo url={url} name={name} size={logoSize} /></span>;
 }
 
 // The designs use SF Symbols (xmark, plus, minus), which Apple licenses only for its own platforms,
@@ -109,6 +109,16 @@ export const XIcon = ({ size = 12 }: { size?: number }) => (
 export const ChevronDownIcon = () => (
   <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M2 4.25l4 4 4-4" /></svg>
 );
+/** Dropdown from the design: a grey 48px field with a chevron. A native select underneath, so the
+ *  keyboard, screen readers and the option list work as usual. */
+export function Dropdown({ className = '', children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <span className={('dropdown ' + className).trim()}>
+      <select {...props}>{children}</select>
+      <ChevronDownIcon />
+    </span>
+  );
+}
 /** Stand-in for the SF Symbol "return" (↵), for the Enter-key hint. */
 export const ReturnIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12.5 3.5v4a2 2 0 0 1-2 2H3.5M6.5 6.5l-3 3 3 3" /></svg>

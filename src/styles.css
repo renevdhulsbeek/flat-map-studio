@@ -247,6 +247,10 @@ button.close:hover { background: rgba(127, 127, 127, .18); }
 .logo-tile.bordered { box-shadow: inset 0 0 0 1px #e5e5e5; }
 .logo-tile .logo { box-shadow: none; border-radius: 0; background: none; }
 .poi-head { display: flex; align-items: center; gap: 8px; }
+/* List item from the design (right panel, picked sponsor): 14px/600 name over a 13px grey tier. */
+.poi-head .grow { min-width: 0; }
+.poi-head .name { font-size: 14px; color: #161616; }
+.poi-head .sub { margin-top: 0; font-size: 13px; color: #727272; }
 .placed-in li { display: flex; align-items: center; gap: 8px; padding: 0 0 12px; font-size: 15px; letter-spacing: -0.25px; }
 .placed-in button.where { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--text); text-align: left; cursor: pointer; }
 .placed-in button.where:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -268,10 +272,14 @@ button.close:hover { background: rgba(127, 127, 127, .18); }
 .area-details { display: flex; flex-direction: column; gap: 24px; }
 .area-details .lbl { margin-top: 0; }
 .area-details .value { padding: 6px 0; font-weight: 500; }
-.kind-select { position: relative; display: block; }
-.kind-select select { appearance: none; height: 48px; padding: 8px 44px 8px 12px; border: 0; border-radius: 8px; background: #f4f4f3; font-size: 14px; font-weight: 500; letter-spacing: -0.25px; line-height: 20px; color: #000; cursor: pointer; }
-.kind-select select:disabled { cursor: default; color: #727272; }
-.kind-select svg { position: absolute; right: 18px; top: 18px; color: #161616; pointer-events: none; }
+/* Dropdown (shared): 48px grey field, 14px/500 label, 12px chevron centred in a 24px box 12px from the right. */
+.dropdown { position: relative; display: block; min-width: 0; }
+.dropdown select { appearance: none; display: block; width: 100%; height: 48px; padding: 8px 44px 8px 12px; border: 0; border-radius: 8px; background: #f4f4f3; font-size: 14px; font-weight: 500; letter-spacing: -0.25px; line-height: 20px; color: #000; cursor: pointer; text-overflow: ellipsis; }
+.dropdown select:hover { background: var(--fill-strong); }
+.dropdown select:focus { background: #f4f4f3; }
+.dropdown select:focus-visible { outline: 2px solid #161616; outline-offset: 2px; }
+.dropdown select:disabled { cursor: default; color: #727272; background: #f4f4f3; }
+.dropdown svg { position: absolute; right: 18px; top: 18px; color: #161616; pointer-events: none; }
 .area-pois { border-top: 1px solid #e5e5e5; }
 .area-pois h4 { display: flex; align-items: center; height: 40px; margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.25px; line-height: 20px; color: #161616; }
 .area-pois ul { list-style: none; padding: 0; margin: 0; }

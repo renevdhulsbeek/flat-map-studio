@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { EventDoc, Poi, PoiType } from '../types';
 import { diffPois, fixPrimary, parsePois, type PoiDiff } from '../model';
-import { FileButton, Modal } from './ui';
+import { Dropdown, FileButton, Modal } from './ui';
 
 /** Imports a catalog feed (e.g. the sponsors JSON). Re-importing the same feed updates names and
  *  logos, adds new items and reports removed ones; assignments of removed items are flagged in Checks. */
@@ -49,11 +49,11 @@ export function ImportDialog({ ev, onClose, onApply }: { ev: EventDoc; onClose: 
       <p className="muted">Import the catalog feed as it is. Only the id, name, tier, logo and categories are used. The app keeps getting names and descriptions from the catalog; the export only says where each id is.</p>
       <div className="row">
         <label><span className="lbl">Feed</span>
-          <select value={type} onChange={e => { setType(e.target.value as PoiType); setFile(null); setDiff(null); }}>
+          <Dropdown value={type} onChange={e => { setType(e.target.value as PoiType); setFile(null); setDiff(null); }}>
             <option value="sponsor">Sponsors</option>
             <option value="session">Sessions</option>
             <option value="other">Other</option>
-          </select>
+          </Dropdown>
         </label>
         <FileButton accept=".json,application/json" onFile={f => read(f)}>Choose JSON file…</FileButton>
       </div>

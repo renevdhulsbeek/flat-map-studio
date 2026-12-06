@@ -353,7 +353,7 @@ export function EventPage({ venueId, eventId }: { venueId: string; eventId: stri
           ) : poi ? (
             <>
               <div className="poi-head">
-                <LogoTile url={poi.logoUrl} name={poi.name} />
+                <LogoTile url={poi.logoUrl} name={poi.name} size={44} logoSize={32} />
                 <span className="grow">
                   <span className="name">{poi.name}</span>
                   <span className="sub">{poi.tier ?? poi.type}</span>

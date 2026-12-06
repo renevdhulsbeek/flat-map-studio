@@ -1,6 +1,6 @@
 import type { Area, AreaKind, Poi } from '../types';
 import { AREA_KINDS } from '../types';
-import { ChevronDownIcon, LogoTile, XIcon } from './ui';
+import { Dropdown, LogoTile, XIcon } from './ui';
 
 const NAMED: AreaKind[] = ['room', 'hall', 'stage', 'lounge', 'food'];
 const label = (k: string) => k.charAt(0).toUpperCase() + k.slice(1).replace(/-/g, ' ');
@@ -29,12 +29,9 @@ export function AreaDetails({ area, inherited, pois, onChange, onRename, onDelet
         </label>
       )}
 
-      <label className="kind-select">
-        <select aria-label="Kind" value={area.kind} disabled={inherited} onChange={e => onChange?.({ kind: e.target.value as AreaKind })}>
-          {AREA_KINDS.map(k => <option key={k} value={k}>{label(k)}</option>)}
-        </select>
-        <ChevronDownIcon />
-      </label>
+      <Dropdown aria-label="Kind" value={area.kind} disabled={inherited} onChange={e => onChange?.({ kind: e.target.value as AreaKind })}>
+        {AREA_KINDS.map(k => <option key={k} value={k}>{label(k)}</option>)}
+      </Dropdown>
       {inherited && <p className="muted small">From the venue: edit it on the venue page.</p>}
 
       {(NAMED.includes(area.kind) || area.name) && (
@@ -53,7 +50,8 @@ export function AreaDetails({ area, inherited, pois, onChange, onRename, onDelet
           <ul>
             {pois.map(({ poi, primary, multi }) => (
               <li key={poi.id}>
-                <LogoTile url={poi.logoUrl} name={poi.name} />
+                {/* List item from the design: 44px tile, 1px #e5e5e5 border, 32px logo. */}
+                <LogoTile url={poi.logoUrl} name={poi.name} size={44} logoSize={32} />
                 <button className="body grow" onClick={() => onPickPoi?.(poi.id)} title={`Show ${poi.name}`}>
                   <span className="name">{poi.name}</span>
                   {(poi.tier ?? poi.type) && <span className="sub">{poi.tier ?? poi.type}</span>}
